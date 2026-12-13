@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>The Tortoise and the Hare</title>
 <meta name="claude:search" content="A race tracker for two AI trading bots with pretend money: the Hare, a day trader, and the Tortoise, which tries to beat the S&P 500 every month, racing Mr. Market (the S&P 500). A colorful landing page with a 3D race of cute robot mascots under a pastel sky, then a one-screen tracker with a real chart of the race, each day's research, plan, trades and evening reflection in plain English, every trade, the weekly retros and the ideas each bot is testing. Like a sports tracker or race dashboard for stock-picking robots.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M4 28c5-1 7-7 12-7s6 5 11 2 5-9 9-10%22 fill=%22none%22 stroke=%22%231f56d8%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M4 20c4 0 6-8 11-8s7 7 11 3 6-6 10-6%22 fill=%22none%22 stroke=%22%23f0381f%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
@@ -386,6 +386,116 @@ button.tile:hover{translate:0 -2px}
   .logo{font-size:17px}
   .tiles{grid-template-columns:minmax(0,1fr)}
 }
+
+.lede-m,.mnav,.mhow,.loopm{display:none}
+/* ===== phones: the hero is exactly one screen; the race is a one-screen app with a tab bar ===== */
+@media (max-width:760px){
+  html{scroll-snap-type:y mandatory}
+  .hero,.trk{scroll-snap-align:start;scroll-snap-stop:always}
+  .the{display:none}
+
+  .hero{height:100svh;min-height:580px;grid-template-rows:auto minmax(0,1fr) auto}
+  .top{padding:12px 16px;gap:10px}
+  .logo{font-size:15.5px;gap:8px;white-space:nowrap}
+  .logo svg{width:28px;height:28px}
+  .cta{min-height:40px;padding:0 15px;font-size:14px;gap:7px}
+  #heroGl{top:52px;height:56svh}
+  .hero .scrim{background:linear-gradient(0deg,#f2fbf7 0%,rgb(242 251 247/.94) 46%,transparent 62%)}
+  .hero-in{align-self:end;padding:0 16px 14px;gap:10px}
+  .eyebrow{font-size:11.5px;gap:6px;flex-wrap:nowrap;white-space:nowrap;overflow:hidden}
+  .hero h1{font-size:clamp(25px,7.4vw,34px);max-width:none;line-height:1.05}
+  .hero .lede{display:none}
+  .lede-m{display:block;font-size:14.5px;line-height:1.4;color:#4a4662}
+  .lede-m b{color:var(--ink)}
+  .racers{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:auto}
+  .rc{grid-template-columns:minmax(0,1fr);gap:3px;padding:10px 10px 9px;border-radius:16px;justify-items:start}
+  .rc .av{grid-row:auto;width:34px;height:34px;border-radius:11px}
+  .rc .av svg{width:31px;height:31px}
+  .rc .nm{font-size:13px;width:100%}
+  .rc .rank{position:absolute;top:9px;right:9px}
+  .rc .vl{font-size:15px;flex-direction:column;align-items:flex-start;gap:1px}
+  .rc .vl small{font-size:11.5px}
+  .rc .sub{display:none}
+  .ticker span{padding:10px 16px;font-size:13px}
+  .tag{font-size:12px;padding:6px 9px}
+
+  .app{height:100svh;min-height:540px;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:10px 12px 0}
+  .bar{gap:8px;flex-wrap:wrap}
+  .bar .ttl{margin-right:0;font-size:0;gap:0}
+  .bar .ttl a{width:42px;height:42px}
+  .seg{flex:1;min-width:0}
+  .seg button{flex:1;justify-content:center;min-height:40px;padding:0 12px 0 4px;font-size:15px;gap:6px}
+  .seg .face{width:30px;height:30px}
+  .seg .face svg{width:27px;height:27px}
+  .mhow{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--card);box-shadow:var(--sh);font:700 17px/1 var(--sans);color:var(--ink2);transition:background .2s,color .2s,scale .15s ease-out}
+  .mhow:active{scale:.94}
+  .mhow[aria-pressed=true]{background:var(--ink);color:#fff}
+  .days{order:9;flex:1 0 100%;justify-content:space-between}
+  .days .d{flex:1;min-width:0;padding:0}
+  .days button[data-s]{min-width:38px}
+  .filt{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
+  .filt>*{flex:none}
+  .loop{display:none}
+  .loopm{display:grid;gap:0;margin:16px 0 18px;padding:0;list-style:none;position:relative}
+  .loopm::before{content:"";position:absolute;left:17px;top:18px;bottom:18px;border-left:3px dotted var(--soft2)}
+  .loopm li{position:relative;display:grid;grid-template-columns:36px auto minmax(0,1fr);align-items:center;gap:12px;padding:6px 0}
+  .loopm i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#fff;border:3px solid var(--c);color:var(--c);font:600 14px/1 var(--mono);font-style:normal}
+  .loopm b{font-size:16px}
+  .loopm span{color:var(--ink2);font-size:14.5px}
+  .loopm .again{grid-template-columns:36px minmax(0,1fr)}
+  .loopm .again i{border-style:dashed}
+  .app:not([data-t=chart]):not([data-t=day]) .days{display:none}
+
+  .main{display:block;min-height:0}
+  .main>section{height:100%}
+  .main[data-m=chart] .right,.main[data-m=panel] .left{display:none}
+  .left{display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px}
+  .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  .tile{grid-template-columns:28px minmax(0,1fr);gap:2px 6px;padding:7px 8px 8px;border-radius:15px}
+  .tile .av{grid-row:auto;width:28px;height:28px;border-radius:9px}
+  .tile .av svg{width:26px;height:26px}
+  .tile .nm{justify-content:flex-end}
+  .tile .nm>span:first-child{display:none}
+  .tile .vl{grid-column:1/-1;font-size:15px}
+  .tile .sub{font-size:11px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .chartc{min-height:0;padding:12px 8px 4px 12px}
+  .ch-head{flex-wrap:nowrap}
+  .qpx{font-size:26px}
+  .qwho{font-size:10.5px;letter-spacing:.04em;white-space:nowrap}
+  .qchg{font-size:12.5px}
+  .mseg button{min-height:32px;padding:0 11px;font-size:13px}
+  .rng button{min-width:36px;min-height:30px}
+
+  .right{grid-template-rows:minmax(0,1fr)}
+  .phead{display:none}
+  .view{overflow:auto;overscroll-behavior:contain;padding:14px 14px 0;scrollbar-gutter:auto}
+  .say{grid-template-columns:48px minmax(0,1fr);gap:10px}
+  .say .me{width:48px;height:48px;border-radius:15px}
+  .say .me svg{width:44px;height:44px}
+  .bubble{padding:10px 12px;gap:4px 10px}
+  .bubble .big{font-size:20px}
+  .bubble p{font-size:14.5px;min-height:0}
+  .steps{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:12px}
+  .steps button{justify-items:center;text-align:center;padding:7px 2px}
+  .steps button b{flex-direction:column;gap:4px;font-size:12.5px}
+  .steps button small{display:none}
+  .stepbody h3{font-size:18px}
+  .nav2{position:sticky;bottom:0;z-index:3;margin:16px -14px 0;padding:12px 14px 14px;background:linear-gradient(180deg,transparent,var(--card) 22%)}
+
+  .mnav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 -12px;padding:4px 4px calc(4px + env(safe-area-inset-bottom));background:#ffffffe0;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line)}
+  .mnav button{display:grid;justify-items:center;align-content:center;gap:2px;min-height:54px;font-size:11px;font-weight:600;color:var(--ink3);transition:color .2s}
+  .mnav button i{display:grid;place-items:center;width:54px;height:28px;border-radius:999px;transition:background .25s,color .25s}
+  .mnav svg{width:22px;height:22px}
+  .mnav button:active i{scale:.92}
+  .mnav button[aria-current=true]{color:var(--ink)}
+  .mnav button[aria-current=true] i{background:color-mix(in srgb,var(--c) 15%,#fff);color:var(--c)}
+}
+@media (max-width:400px){.cta-x{display:none}}
+@media (max-width:760px) and (max-height:700px){
+  .lede-m{display:none}
+  #heroGl{height:42svh}
+  .tile .sub{display:none}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -401,12 +511,13 @@ button.tile:hover{translate:0 -2px}
       <span>The Tortoise and the Hare<small>Two AI traders vs. the stock market</small></span>
     </div>
     <span class="live" id="live"><i></i><span id="liveT">Loading…</span></span>
-    <a class="cta" href="#race">Follow the race <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+    <a class="cta" href="#race">Follow<span class="cta-x"> the race</span> <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </header>
   <div class="hero-in">
     <p class="eyebrow" id="eyebrow"></p>
     <h1 id="h1"></h1>
     <p class="lede">Two AI bots each got <b>$50,000 of pretend money</b> on December 14. They read the news, make a plan and trade on their own. <b>Mr. Market</b>, the S&amp;P 500, is the pace to beat. Every move is explained here in plain English.</p>
+    <p class="lede-m">Two AI bots got <b>$50,000 of pretend money</b> each. They trade on their own and race the S&amp;P 500.</p>
     <div class="racers" id="racers"></div>
   </div>
   <div class="cue" aria-hidden="true">Scroll<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
@@ -419,9 +530,10 @@ button.tile:hover{translate:0 -2px}
     <div class="ttl"><a href="#top" aria-label="Back to the top"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>The race</div>
     <div class="seg" id="who" role="group" aria-label="Which bot">
       <i class="k" aria-hidden="true"></i>
-      <button data-b="hare" class="hare" aria-pressed="true"><span class="face" data-ava="hare"></span>The Hare</button>
-      <button data-b="tort" class="tort" aria-pressed="false"><span class="face" data-ava="tort"></span>The Tortoise</button>
+      <button data-b="hare" class="hare" aria-pressed="true"><span class="face" data-ava="hare"></span><span class="the">The </span>Hare</button>
+      <button data-b="tort" class="tort" aria-pressed="false"><span class="face" data-ava="tort"></span><span class="the">The </span>Tortoise</button>
     </div>
+    <button class="mhow" id="mhow" aria-label="How it works" aria-pressed="false">?</button>
     <div class="days" id="days" role="group" aria-label="Which day"></div>
     <span class="stamp" id="stamp"></span>
   </header>
@@ -461,6 +573,7 @@ button.tile:hover{translate:0 -2px}
       <button class="siderail" id="railR"></button>
     </section>
   </main>
+  <nav class="mnav" id="mnav" aria-label="Sections"><button data-v="chart"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-6 4 3 7-9"/><path d="M3 21h18"/></svg></i>Race</button><button data-v="day"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></i>Their day</button><button data-v="trades"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M4 7l3-3 3 3"/><path d="M17 20V4M14 17l3 3 3-3"/></svg></i>Trades</button><button data-v="retro"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></i>Retros</button><button data-v="ideas"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></i>Ideas</button></nav>
 </div>
 </div>
 
@@ -676,6 +789,7 @@ const odo = (el, v) => {
 /* ================= state ================= */
 let bot = 'hare', day = 12, tab = 'day', step = 0, tf = 'all', wk = 99, cmode = 'line', rng = 'all', xp = '', hop = () => {};
 try { const s = JSON.parse(localStorage.getItem('th-state') || '{}'); if (s.bot === 'hare' || s.bot === 'tort') bot = s.bot; if (s.tab) tab = s.tab; if (s.cmode === 'line' || s.cmode === 'candle') cmode = s.cmode; if (['1w', '2w', 'all'].includes(s.rng)) rng = s.rng; } catch (e) {}
+const MQ = matchMedia('(max-width:760px)');
 const save = () => { try { localStorage.setItem('th-state', JSON.stringify({ bot, tab, cmode, rng })); } catch (e) {} };
 
 /* ================= landing ================= */
@@ -706,7 +820,7 @@ function landing() {
     ['tort', 'The Tortoise', 'Monthly investor. Always all in, must beat the market each month.', usd(N ? ACCT.tort[L] : BASE.tort), N ? pc(TORT[L]) : '', N && TORT[L] < 0],
     ['spx', 'Mr. Market', 'The S&P 500: 500 of America’s biggest companies. The pace to beat.', pc(N ? SPX[L] : 0, 2), since, false],
   ];
-  $('#racers').innerHTML = cards.map(([k, n, sub, v, d, neg]) => `<button class="rc ${k}" data-go="${k}"><span class="av">${avatar(k, k === 'spx' ? 'neutral' : neg ? 'sad' : 'happy')}</span><span class="nm">${n}${N ? `<span class="rank ${r[k] === 0 ? 'r1' : ''}">${ORD[r[k]]}</span>` : ''}</span><span class="vl"><span class="odo" data-to="${esc(v)}"></span><small class="${k === 'spx' ? 'mut' : neg ? 'down' : 'up'}">${d}</small></span><span class="sub">${esc(sub)}</span></button>`).join('');
+  $('#racers').innerHTML = cards.map(([k, n, sub, v, d, neg]) => `<button class="rc ${k}" data-go="${k}"><span class="av">${avatar(k, k === 'spx' ? 'neutral' : neg ? 'sad' : 'happy')}</span><span class="nm">${n.replace(/^The /, '<span class="the">The </span>')}${N ? `<span class="rank ${r[k] === 0 ? 'r1' : ''}">${ORD[r[k]]}</span>` : ''}</span><span class="vl"><span class="odo" data-to="${esc(v)}"></span><small class="${k === 'spx' ? 'mut' : neg ? 'down' : 'up'}">${d}</small></span><span class="sub">${esc(sub)}</span></button>`).join('');
   setTimeout(() => $$('#racers .odo').forEach((o) => odo(o, o.dataset.to)), RM ? 0 : 900);
   $$('#racers .rc').forEach((c) => {
     c.addEventListener('pointermove', (e) => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; c.style.setProperty('--ry', ((x - 0.5) * 10).toFixed(1) + 'deg'); c.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(1) + 'deg'); c.style.setProperty('--gx', x * 100 + '%'); c.style.setProperty('--gy', y * 100 + '%'); });
@@ -769,7 +883,7 @@ function buildDays() {
   $$('button', days).forEach((b) => (b.onclick = () => setDay(b.dataset.s ? day + +b.dataset.s : +b.dataset.i)));
 }
 const placeDay = () => { const b = $(`.d[data-i="${day}"]`, days); if (!b || !dk) return; dk.style.width = b.offsetWidth + 'px'; dk.style.transform = `translateX(${b.offsetLeft - 4}px)`; };
-const setDay = (n) => { if (n < 0 || n > N - 1 || n === day) return; day = n; step = 0; tab = 'day'; render(); };
+const setDay = (n) => { if (n < 0 || n > N - 1 || n === day) return; day = n; step = 0; if (tab !== 'chart') tab = 'day'; render(); };
 
 const cm = $('#cmode'), cmk = $('.k', cm);
 const placeCm = () => { const b = $(`button[data-m=${cmode}]`, cm); cmk.style.width = b.offsetWidth + 'px'; cmk.style.transform = `translateX(${b.offsetLeft - 3}px)`; $$('button', cm).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
@@ -852,7 +966,10 @@ function chart(force) {
   }
   const key = cmode + bot + rng, anim = !RM && (force || key !== lastDrawn); lastDrawn = key; hoverI = -1;
   const line = cmode === 'line', i0 = rng === 'all' ? 0 : Math.min((rng === '1w' ? WEEKS.at(-1) : WEEKS.at(-2) || WEEKS.at(-1))[0], WEEKS[weekOf(day)][0]), ids = Array.from({ length: N - i0 }, (_, j) => j + i0), n = ids.length, last = N - 1;
-  legend(day, false); const L = 6, R = 74, T = Math.max(34, $('#lgd').offsetHeight + 12), B = 24, volH = line ? 0 : Math.max(44, (H - T - B) * 0.2), gv = line ? 0 : 14;
+  const pre = line ? ids.flatMap((i) => [HARE[i], TORT[i], SPX[i]]).map((v) => pc(v)) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]).map((v) => usd(v));
+  const R = Math.max(50, Math.ceil(Math.max(7, ...pre.map((t) => t.length)) * 7.1) + 18);
+  $('#lgd').style.right = R + 'px';
+  legend(day, false); const L = 6, T = Math.max(34, $('#lgd').offsetHeight + 12), B = 24, volH = line ? 0 : Math.max(44, (H - T - B) * 0.2), gv = line ? 0 : 14;
   const iw = W - L - R, ih = H - T - B - volH - gv, step = iw / n, X = (i) => L + step * (i - i0 + 0.5), y0 = T + ih, vb = T + ih + gv + volH;
   const base = line ? 0 : BASE[bot];
   const vals = line ? ids.flatMap((i) => [HARE[i], TORT[i], SPX[i]]) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]);
@@ -864,7 +981,7 @@ function chart(force) {
   const pill = (x, y, w, fill, txt, tc = '#fff', mid = false) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect y="-10" width="${w}" height="20" rx="6" fill="${fill}"/><text class="pv" x="${mid ? w / 2 : 7}" y="4" fill="${tc}" text-anchor="${mid ? 'middle' : 'start'}">${txt}</text></g>`;
   let s = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL[bot]}" stop-opacity=".24"/><stop offset="1" stop-color="${COL[bot]}" stop-opacity="0"/></linearGradient></defs>`;
   if (ids.includes(day)) s += `<rect x="${X(day) - step / 2}" y="${T}" width="${step}" height="${vb - T}" fill="${COL[bot]}" fill-opacity=".07"/>`;
-  ticks.forEach((v) => { s += `<line x1="${L}" x2="${L + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e9e6f2" stroke-dasharray="3 4"/><text class="ax" x="${L + iw + 10}" y="${Y(v) + 4}">${fmt(v)}</text>`; });
+  ticks.forEach((v) => { s += `<line x1="${L}" x2="${L + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e9e6f2" stroke-dasharray="3 4"/>`; });
   s += `<line x1="${L + iw}" x2="${L + iw}" y1="${T}" y2="${vb}" stroke="#e3dff0"/>`;
   WEEKS.slice(1).map((w) => w[0]).forEach((b) => { if (b > i0) { const x = L + step * (b - i0); s += `<line x1="${x}" x2="${x}" y1="${T}" y2="${vb}" stroke="#ece9f5"/>`; } });
   if (base >= lo && base <= hi) s += `<line x1="${L}" x2="${L + iw}" y1="${Y(base)}" y2="${Y(base)}" stroke="#9c96b8" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="1.8"/><text class="ax" x="${L + iw - 6}" y="${Y(base) - 7}" text-anchor="end">${line ? 'start, ' + DL[0].slice(4) : 'start: ' + usd(BASE[bot])}</text>`;
@@ -897,6 +1014,8 @@ function chart(force) {
   // value tags on the price axis, nudged apart so they never overlap
   const ps = ends.map((e) => ({ ...e, py: Math.max(T + 10, Math.min(y0 - 10, e.y)) })).sort((a, b) => a.py - b.py);
   for (let j = 1; j < ps.length; j++) if (ps[j].py - ps[j - 1].py < 22) ps[j].py = ps[j - 1].py + 22;
+  // axis numbers, except where a value tag already sits
+  ticks.forEach((v) => { if (ps.every((e) => Math.abs(e.py - Y(v)) > 14)) s += `<text class="ax" x="${L + iw + 10}" y="${Y(v) + 4}">${fmt(v)}</text>`; });
   ps.forEach((e) => { s += `<line x1="${X(last)}" x2="${L + iw}" y1="${e.y}" y2="${e.y}" stroke="${COL[e.k]}" stroke-opacity=".5" stroke-dasharray="2 3"/>` + pill(L + iw + 3, e.py, R - 6, COL[e.k], e.txt, e.k === 'spx' ? '#3a2600' : '#fff'); });
   // the racers ride the head of their line
   const hs = heads.map((h) => ({ ...h, ay: h.y })).sort((a, b) => a.ay - b.ay);
@@ -933,7 +1052,7 @@ new ResizeObserver(() => chart()).observe($('#plot'));
 
 /* ================= right panel ================= */
 const tabs = $('#tabs'), ul = $('.ul', tabs);
-const placeUl = () => { const b = $(`button[data-v=${tab}]`, tabs); ul.style.width = b.offsetWidth + 'px'; ul.style.transform = `translateX(${b.offsetLeft}px)`; ul.style.background = `var(--${bot})`; $$('button', tabs).forEach((x) => x.setAttribute('aria-selected', String(x === b))); };
+const placeUl = () => { const b = $(`button[data-v=${tab === 'chart' ? 'day' : tab}]`, tabs); ul.style.width = b.offsetWidth + 'px'; ul.style.transform = `translateX(${b.offsetLeft}px)`; ul.style.background = `var(--${bot})`; $$('button', tabs).forEach((x) => x.setAttribute('aria-selected', String(x === b))); };
 $$('button', tabs).forEach((b) => (b.onclick = () => { tab = b.dataset.v; save(); render(); }));
 
 const chev = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
@@ -1044,6 +1163,7 @@ function viewHow() {
       ${RM ? '' : '<g><animateMotion dur="8s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion><circle r="10" fill="var(--c)" opacity=".18"/><circle r="5" fill="var(--c)"/></g>'}
       ${nodes.map(([n, s], i) => `<g><circle cx="${cx(i)}" cy="70" r="20" fill="#fff" stroke="var(--c)" stroke-width="3"/><text x="${cx(i)}" y="75" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" font-weight="600" fill="var(--c)">${i + 1}</text><text x="${cx(i)}" y="32" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">${n}</text><text x="${cx(i)}" y="116" text-anchor="middle" font-size="13" fill="var(--ink2)">${s}</text></g>`).join('')}
     </svg>
+    <ol class="loopm" aria-hidden="true">${nodes.map(([n, s], i) => `<li><i>${i + 1}</i><b>${n}</b><span>${s}</span></li>`).join('')}<li class="again"><i>↺</i><span>then again, every day</span></li></ol>
     <div class="cast">
       <div class="hare"><span class="av">${avatar('hare', 'happy')}</span><h4>The Hare</h4><p>Trades at least $5,000 every day, buying and selling the same day. Owns nothing overnight.</p><ul><li><b>8:45am</b>Research, plan</li><li><b>10:00</b>Check-in</li><li><b>12:30pm</b>Check-in</li><li><b>3:30pm</b>Sells everything</li><li><b>6:30pm</b>Reflection</li></ul></div>
       <div class="tort"><span class="av">${avatar('tort', 'happy')}</span><h4>The Tortoise</h4><p>Keeps all its money invested and tries to beat the market every calendar month.</p><ul><li><b>8:30am</b>Research, plan</li><li><b>3:40pm</b>Check-in</li><li><b>7:10pm</b>Reflection</li></ul></div>
@@ -1058,15 +1178,22 @@ function render() {
   $('#railL').innerHTML = `${XI.r}${avatar(bot)}<span>Show the chart</span>`;
   $('#railR').innerHTML = `${XI.l}${avatar(bot)}<span>Show the notes</span>`;
   $$('#rng button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === rng)));
+  if (!MQ.matches && tab === 'chart') tab = 'day';
+  $('.main').dataset.m = MQ.matches && tab === 'chart' ? 'chart' : 'panel';
+  $('#race').dataset.t = tab;
+  $('#mnav').className = 'mnav ' + bot;
+  $$('#mnav button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.v === tab)));
+  $('#mhow').setAttribute('aria-pressed', String(tab === 'how'));
   buildDays(); placeKnob(); placeUl(); placeDay(); placeCm(); tiles(); chart();
   $$('.d', days).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === day)));
   $$('[data-s]', days).forEach((b) => (b.disabled = day + +b.dataset.s < 0 || day + +b.dataset.s > N - 1));
   $('#panel').className = `card right glow ${bot}`;
   $('#chartc').className = `card chartc glow ${bot}`;
   const v = $('#view');
-  v.innerHTML = { day: viewDay, trades: viewTrades, retro: viewRetro, ideas: viewIdeas, how: viewHow }[tab]();
+  const vt = tab === 'chart' ? 'day' : tab;
+  v.innerHTML = { day: viewDay, trades: viewTrades, retro: viewRetro, ideas: viewIdeas, how: viewHow }[vt]();
   v.scrollTop = 0;
-  if (tab === 'day') typeSum();
+  if (vt === 'day') typeSum();
   $$('[data-st]', v).forEach((b) => (b.onclick = () => { step = +b.dataset.st; render(); }));
   $$('[data-go]', v).forEach((b) => (b.onclick = () => {
     if (+b.dataset.go > 0 && step === 3) { if (day < N - 1) { day++; step = 0; } else { tab = 'retro'; wk = 99; save(); } }
@@ -1084,6 +1211,23 @@ function render() {
     if (open && p && !RM) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 800, easing: 'cubic-bezier(.645,.045,.355,1)' }); }
   }));
 }
+$$('#mnav button').forEach((b) => (b.onclick = () => { tab = b.dataset.v; save(); render(); }));
+$('#mhow').onclick = () => { tab = tab === 'how' ? 'day' : 'how'; save(); render(); };
+MQ.addEventListener('change', () => render());
+// phones: swipe sideways through the four parts of a day
+(() => {
+  let x0 = null, y0 = 0;
+  const v = $('#view');
+  v.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  v.addEventListener('touchend', (e) => {
+    if (x0 === null || !MQ.matches || (tab !== 'day' && tab !== 'chart')) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) < 60 || Math.abs(dy) > Math.abs(dx) * 0.6) return;
+    const n = step + (dx < 0 ? 1 : -1);
+    if (n < 0 || n > 3) return;
+    step = n; render();
+  });
+})();
 function burst(x, y) {
   if (RM) return;
   const cols = ['#f0381f', '#1f56d8', '#0b8a49', '#eba313'];
