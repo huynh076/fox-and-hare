@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Tortoise and the Hare</title>
+<meta name="claude:search" content="A race tracker for two AI trading bots with pretend money: the Hare, a day trader, and the Tortoise, which tries to beat the S&P 500 every month, racing Mr. Market (the S&P 500). A colorful landing page with a 3D race of cute robot mascots under a pastel sky, then a one-screen tracker with a real chart of the race, each day's research, plan, trades and evening reflection in plain English, every trade, the weekly retros and the ideas each bot is testing. Like a sports tracker or race dashboard for stock-picking robots.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M4 28c5-1 7-7 12-7s6 5 11 2 5-9 9-10%22 fill=%22none%22 stroke=%22%231f56d8%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M4 20c4 0 6-8 11-8s7 7 11 3 6-6 10-6%22 fill=%22none%22 stroke=%22%23f0381f%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;interpolate-size:allow-keywords;
+  --card:#ffffff;--soft:#f5f3fb;--soft2:#e9e5f5;--ink:#17152a;--ink2:#5f5b74;--ink3:#8b87a0;--line:rgb(40 30 90/.09);
+  --hare:#f0381f;--tort:#1f56d8;--spx:#eba313;--up:#0b8a49;--down:#c42a30;
+  --sans:"Familjen Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
+  --sh:0 1px 2px rgb(40 30 90/.06),0 12px 32px -16px rgb(40 30 90/.28);--ease:cubic-bezier(.22,1,.36,1);--io:cubic-bezier(.645,.045,.355,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#efeafc;color:var(--ink);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,h4{margin:0;line-height:1.15;font-weight:700;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+.up{color:var(--up)}.down{color:var(--down)}.mut{color:var(--ink2)}
+.hare{--c:var(--hare)}.tort{--c:var(--tort)}.spx{--c:var(--spx)}
+
+/* ===== avatars ===== */
+.ava{display:block;overflow:visible}
+.ava .eyes{transform-box:fill-box;transform-origin:center;animation:blink 5.2s infinite;translate:calc(var(--ex,0) * 1.8px) calc(var(--ey,0) * 1.3px);transition:translate .25s ease-out}
+.ava .eyes.happy,.ava .eyes.sad{animation:none}
+.ava .glow{filter:drop-shadow(0 0 1.6px currentColor)}
+@keyframes blink{0%,92%,100%{scale:1 1}94%{scale:1 .08}96%{scale:1 1}}
+.ava .ant{transform-box:fill-box;transform-origin:bottom center;animation:sway 3s ease-in-out infinite}
+@keyframes sway{50%{rotate:8deg}}
+.ava .earR{transform-box:fill-box;transform-origin:bottom center;animation:flop 4s ease-in-out infinite}
+@keyframes flop{0%,70%,100%{rotate:0deg}80%{rotate:-14deg}90%{rotate:4deg}}
+
+/* ===== landing ===== */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden;
+  background:radial-gradient(circle at 74% 26%,#fffdf0 0 3%,#fff0c4 6%,#ffe3d4 10%,transparent 22%),linear-gradient(180deg,#8adbcc 0%,#b3e4ef 24%,#d8dcff 48%,#ffdbe7 66%,#fff1e8 100%)}
+#heroGl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hero .scrim{position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgb(238 251 248/.86) 0%,rgb(238 251 248/.55) 32%,transparent 56%)}
+.top{position:relative;z-index:2;display:flex;align-items:center;gap:14px;padding:18px max(20px,4vw)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;margin-right:auto}
+.logo svg{width:34px;height:34px;flex:none}
+.logo small{display:block;font-weight:400;color:var(--ink2);font-size:14px;line-height:1.2}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink2);background:#ffffffa8;backdrop-filter:blur(8px);padding:8px 12px;border-radius:999px;box-shadow:var(--sh)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--up);box-shadow:0 0 0 0 var(--up);animation:ping 2s infinite}
+.live.stale i{background:#e08a00;box-shadow:0 0 0 0 #e08a00}.live.closed i{background:var(--ink3);animation:none}
+.rawnote{font-size:13px;color:var(--ink3);margin:0}
+.empty{padding:18px;border-radius:14px;background:var(--soft);color:var(--ink2)}
+@keyframes ping{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.cta{min-height:46px;padding:0 20px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;display:inline-flex;align-items:center;gap:10px;transition:scale .15s ease-out,box-shadow .3s;position:relative;overflow:hidden;text-decoration:none}
+.cta::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,#ffffff55 50%,transparent 65%);translate:-100% 0;animation:shine 3.6s var(--io) infinite 1.5s}
+@keyframes shine{40%,100%{translate:100% 0}}
+.cta:active{scale:.96}
+.cta:hover{box-shadow:0 10px 26px -10px #17152a}
+.hero-in{position:relative;z-index:2;align-self:center;padding:0 max(20px,4vw);display:grid;gap:22px;max-width:min(800px,60vw);pointer-events:none}
+.hero-in>*{pointer-events:auto}
+.eyebrow{font:500 14px/1 var(--mono);color:var(--ink2);display:flex;gap:10px;flex-wrap:wrap}
+.hero h1{font-size:clamp(38px,1.6rem + 2.9vw,74px);letter-spacing:-.02em;line-height:1.02;max-width:15ch}
+.hero h1 .w{display:inline-block;animation:wordIn .9s var(--ease) both}
+@keyframes wordIn{from{opacity:0;translate:0 .4em;filter:blur(8px)}}
+.hero h1 .wh{color:var(--hare)}.hero h1 .wt{color:var(--tort)}
+.hero .lede{font-size:clamp(16px,.9rem + .3vw,19px);color:#4a4662;max-width:46ch}
+.hero .lede b{color:var(--ink)}
+.racers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(820px,62vw)}
+.rc{position:relative;display:grid;grid-template-columns:52px minmax(0,1fr);gap:4px 12px;align-items:center;text-align:left;padding:12px 14px;border-radius:20px;background:#ffffffc4;backdrop-filter:blur(14px);box-shadow:var(--sh);transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .4s var(--ease),box-shadow .3s;animation:cardIn .9s var(--ease) both .6s;overflow:hidden}
+.rc:nth-child(2){animation-delay:.68s}.rc:nth-child(3){animation-delay:.76s}
+@keyframes cardIn{from{opacity:0;translate:0 24px}}
+.rc::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(220px circle at var(--gx,50%) var(--gy,0%),color-mix(in srgb,var(--c) 20%,transparent),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.rc:hover::before{opacity:1}
+.rc:hover{box-shadow:0 18px 40px -18px var(--c)}
+.rc .av{grid-row:span 2;width:52px;height:52px;border-radius:16px;background:color-mix(in srgb,var(--c) 15%,#fff);display:grid;place-items:center}
+.rc .av svg{width:48px;height:48px}
+.rc .nm{white-space:nowrap;font-weight:700;font-size:15px;display:flex;justify-content:space-between;gap:6px;align-items:center}
+.rank{font:600 11.5px/1 var(--mono);padding:4px 7px;border-radius:999px;background:var(--ink);color:#fff;flex:none}
+.rank.r1{background:linear-gradient(135deg,#f6c445,#e39b0b);color:#3a2600}
+.rc .vl{font:600 21px/1.1 var(--mono);display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.rc .vl small{font:500 13px var(--mono)}
+.rc .sub{grid-column:1/-1;font-size:13px;color:var(--ink2);line-height:1.3}
+.ticker{position:relative;z-index:2;overflow:hidden;border-top:1px solid #ffffff80;background:#ffffff8c;backdrop-filter:blur(10px);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.ticker .rail{display:flex;width:max-content;animation:marq 60s linear infinite}
+.ticker:hover .rail{animation-play-state:paused}
+@keyframes marq{to{translate:-50% 0}}
+.ticker span{display:inline-flex;align-items:center;gap:8px;padding:13px 22px;font-size:14.5px;white-space:nowrap;color:#4a4662}
+.ticker span b{font:600 12.5px/1 var(--mono);color:var(--c);letter-spacing:.04em}
+.ticker span i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.ticker .spx b{color:#a86a00}
+.cue{position:absolute;z-index:2;right:max(20px,4vw);bottom:64px;display:grid;justify-items:center;gap:6px;font-size:13px;color:#4a4662}
+.cue svg{animation:bob 1.8s ease-in-out infinite}
+@keyframes bob{50%{translate:0 6px}}
+.tag{position:absolute;left:0;top:0;pointer-events:none;font:600 14px/1 var(--sans);padding:8px 12px;border-radius:999px;background:var(--c);color:#fff;white-space:nowrap;translate:-50% -100%;opacity:0;transition:opacity .4s;box-shadow:0 8px 18px -8px var(--c);z-index:1}
+.tag::after{content:"";position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:inherit;translate:-50% 0;rotate:45deg;border-radius:0 0 2px 0}
+.tag.spx{color:#3a2600;translate:-50% 0}
+.tag.spx::after{bottom:auto;top:-4px;border-radius:2px 0 0 0}
+
+/* ===== tracker ===== */
+.trk{background:radial-gradient(50% 50% at 0% 0%,#ffe0d3 0,transparent 70%),radial-gradient(50% 60% at 100% 0%,#d9d3ff 0,transparent 70%),radial-gradient(60% 50% at 40% 100%,#d4ecff 0,transparent 70%),#f0ecfc}
+.app{height:100svh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:14px;padding:14px max(16px,1.6vw)}
+.bar{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap}
+.bar .ttl{margin-right:auto;font-weight:700;font-size:20px;display:flex;align-items:center;gap:10px}
+.bar .ttl a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--card);box-shadow:var(--sh);color:var(--ink2);transition:scale .15s ease-out}
+.bar .ttl a:active{scale:.94}
+.seg{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:var(--card);box-shadow:var(--sh)}
+.seg button{position:relative;z-index:1;min-height:44px;padding:0 16px 0 6px;border-radius:999px;display:inline-flex;align-items:center;gap:8px;color:var(--ink2);font-weight:600;transition:color .25s}
+.seg button[aria-pressed=true]{color:#fff}
+.seg .k{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--ink);transition:transform .5s var(--spring),width .45s var(--ease),background .3s}
+.seg .face{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--c) 12%,#fff);display:grid;place-items:center;transition:background .25s,scale .4s var(--spring)}
+.seg button[aria-pressed=true] .face{background:#fff;scale:1.06}
+.seg .face svg{width:32px;height:32px}
+.days{position:relative;display:flex;align-items:center;gap:2px;background:var(--card);border-radius:999px;padding:4px;box-shadow:var(--sh)}
+.days button{position:relative;z-index:1;min-width:44px;min-height:44px;border-radius:999px;display:grid;place-items:center;transition:color .25s,scale .15s ease-out;color:var(--ink2)}
+.days button:active{scale:.94}
+.days button[disabled]{opacity:.3;cursor:default}
+.days .d{padding:0 12px;font-weight:600;line-height:1.1}
+.days .d[aria-pressed=true]{color:#fff}
+.days .d i{display:block;font-style:normal;font-size:11.5px;font-family:var(--mono);font-weight:400}
+.days .k{position:absolute;top:4px;bottom:4px;left:0;border-radius:999px;background:var(--ink);transition:transform .5s var(--spring),width .4s var(--ease)}
+.stamp{font-size:13px;color:var(--ink2);line-height:1.3}
+
+.main{display:flex;gap:14px;min-height:0}
+.left{flex:1.12 1 0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:12px;min-height:0;position:relative}
+.left,.right{transition:flex-grow .55s var(--ease),flex-basis .55s var(--ease)}
+.main.xl .right,.main.xr .left{flex:0 0 60px}
+.main.xl .right>:not(.siderail),.main.xr .left>:not(.siderail){display:none}
+.siderail{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;gap:14px;padding:16px 0;border-radius:22px;background:var(--card);box-shadow:var(--sh);color:var(--ink2);font-weight:600;font-size:15px;animation:in .45s var(--ease) both;transition:color .2s}
+.siderail:hover{color:var(--ink)}
+.siderail span{writing-mode:vertical-rl;rotate:180deg;white-space:nowrap}
+.siderail .ava{width:38px;height:38px;flex:none}
+.main.xl .right .siderail,.main.xr .left .siderail{display:flex}
+.left>.tiles,.left>.chartc,.right>.phead{animation:in .5s var(--ease) both}
+.main.xr .view>*{max-width:1240px;margin-inline:auto}
+.xbtn{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:var(--ink2);background:var(--soft);transition:background .2s,color .2s,scale .15s ease-out}
+.xbtn:hover{background:var(--soft2);color:var(--ink)}
+.xbtn:active{scale:.94}
+.xbtn[aria-pressed=true]{background:var(--ink);color:#fff}
+.card{background:var(--card);border-radius:22px;box-shadow:var(--sh);position:relative}
+.card.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(500px circle at var(--mx,-999px) var(--my,-999px),color-mix(in srgb,var(--c,#1f56d8) 6%,transparent),transparent 45%)}
+
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:10px 12px;border-radius:18px;background:var(--card);box-shadow:var(--sh);border:2px solid transparent;transition:border-color .3s,background .3s,translate .25s var(--ease)}
+button.tile:hover{translate:0 -2px}
+.tile.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 6%,#fff)}
+.tile .av{grid-row:span 2;width:40px;height:40px;border-radius:13px;background:color-mix(in srgb,var(--c) 13%,var(--soft));display:grid;place-items:center}
+.tile .av svg{width:36px;height:36px}
+.tile .nm{display:flex;justify-content:space-between;align-items:center;gap:6px;font-weight:700;font-size:14.5px;white-space:nowrap}
+.tile .rank{font-size:10.5px;padding:3px 6px}
+.tile .vl{font:600 19px/1.15 var(--mono)}
+.tile .sub{grid-column:1/-1;font-size:12.5px;color:var(--ink2);line-height:1.35;margin-top:2px}
+.check{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--up);color:#fff;font-size:9.5px;margin-right:4px;vertical-align:-2px}
+.check.no{background:var(--down)}
+.odo{display:inline-flex;overflow:hidden;height:1.15em;line-height:1.15em;vertical-align:bottom}
+.odo .col{display:flex;flex-direction:column;transition:translate 1.1s var(--io)}
+.odo .col span,.odo .os{height:1.15em;display:block}
+
+.chartc{display:grid;grid-template-rows:auto minmax(0,1fr);padding:16px 14px 8px 16px;overflow:hidden;min-height:300px}
+.ch-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px 14px;flex-wrap:wrap;padding:0 2px}
+.quote{display:grid;gap:4px}
+.qwho{display:flex;align-items:center;gap:8px;font:600 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.qwho svg{width:26px;height:26px}
+.qpx{font:600 32px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.qchg{font:500 14px/1.3 var(--mono)}
+.qchg span{font-family:var(--sans);color:var(--ink3);margin-left:4px}
+.ctl{display:grid;justify-items:end;gap:6px}
+.ctl-row{display:flex;gap:8px;align-items:center}
+.rng{display:flex;gap:2px}
+.rng button{min-width:42px;min-height:32px;padding:0 8px;border-radius:999px;font:600 12px var(--mono);color:var(--ink3);transition:background .2s,color .2s}
+.rng button:hover{color:var(--ink)}
+.rng button[aria-pressed=true]{background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c)}
+.mseg{position:relative;display:inline-flex;padding:3px;border-radius:999px;background:var(--soft)}
+.mseg button{position:relative;z-index:1;min-height:34px;padding:0 13px;border-radius:999px;font-weight:600;font-size:14px;color:var(--ink2);transition:color .2s}
+.mseg button[aria-pressed=true]{color:var(--ink)}
+.mseg .k{position:absolute;top:3px;bottom:3px;left:0;border-radius:999px;background:#fff;box-shadow:0 1px 3px rgb(40 30 90/.15);transition:transform .45s var(--spring),width .4s var(--ease)}
+.plot{position:relative;min-height:0;margin-top:8px}
+#chart{position:absolute;inset:0;width:100%;height:100%;display:block;overflow:visible;cursor:crosshair}
+#chart .ax{font:500 11px var(--mono);fill:var(--ink3)}
+#chart .axb{font:600 11px var(--mono);fill:var(--ink)}
+#chart .pv{font:600 11.5px var(--mono)}
+#chart .ln{fill:none;stroke-linecap:round;stroke-linejoin:round}
+#chart .draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.3s var(--io) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+#chart .fade{animation:fadeIn .8s var(--ease) .4s both}
+#chart .head{animation:fadeIn .6s var(--ease) 1.1s both}
+@keyframes fadeIn{from{opacity:0}}
+#chart .cdl{transform-box:fill-box;transform-origin:center;animation:cdl .55s var(--spring) both}
+@keyframes cdl{from{scale:1 0;opacity:0}}
+#chart .vol{transform-box:fill-box;transform-origin:bottom;animation:vol .5s var(--ease) both}
+@keyframes vol{from{scale:1 0}}
+#chart .pulse{transform-box:fill-box;transform-origin:center;animation:pulse 2s ease-out infinite}
+@keyframes pulse{from{scale:.75;opacity:.7}to{scale:2;opacity:0}}
+.lgd{position:absolute;left:4px;right:80px;top:0;display:flex;flex-wrap:wrap;gap:0 14px;font:500 12px/1.7 var(--mono);color:var(--ink2);pointer-events:none}
+.lgd b{color:var(--ink);font-weight:600}
+.lgd em{font-style:normal}
+.lgd .d{color:var(--ink);font-weight:600}
+.lgd i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c);margin-right:6px}
+.lgd .hint{color:var(--c);font-family:var(--sans);font-weight:600}
+
+.right{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0;flex:1 1 0;background:linear-gradient(180deg,color-mix(in srgb,var(--c,#fff) 7%,#fff) 0,#fff 120px)}
+.phead{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding-right:10px}
+.tabs{flex:1;display:flex;gap:2px;padding:8px 10px 0;position:relative;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;min-height:46px;padding:0 13px;color:var(--ink2);font-weight:600;transition:color .2s}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs .ul{position:absolute;bottom:0;left:0;height:3px;background:var(--ink);border-radius:3px 3px 0 0;transition:transform .5s var(--spring),width .45s var(--ease),background .3s}
+.view{overflow:auto;padding:18px 20px 22px;scrollbar-gutter:stable}
+.view>*{animation:in .45s var(--ease) both}
+@keyframes in{from{opacity:0;translate:0 8px}}
+
+.say{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:end}
+.say .me{width:64px;height:64px;border-radius:20px;background:color-mix(in srgb,var(--c) 13%,var(--soft));display:grid;place-items:center;animation:hop .7s var(--spring) both}
+@keyframes hop{0%{translate:0 10px;scale:.9}60%{translate:0 -4px}}
+.say .me svg{width:58px;height:58px}
+.bubble{position:relative;padding:12px 14px;border-radius:18px 18px 18px 6px;background:color-mix(in srgb,var(--c) 9%,var(--soft));display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.bubble::before{content:"";position:absolute;left:-7px;bottom:0;width:14px;height:14px;background:inherit;clip-path:polygon(100% 0,100% 100%,0 100%)}
+.bubble .big{font:600 24px/1 var(--mono)}
+.bubble p{flex:1 1 220px;font-size:15px;min-height:3em}
+.caret{display:inline-block;width:2px;height:1em;background:var(--ink);vertical-align:-2px;margin-left:1px;animation:car 1s steps(1) infinite}
+@keyframes car{50%{opacity:0}}
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:14px}
+.steps button{position:relative;display:grid;gap:2px;text-align:left;padding:9px 10px;border-radius:14px;background:var(--soft);transition:background .3s,color .3s,scale .15s ease-out}
+.steps button:active{scale:.97}
+.steps button b{font-size:14.5px;display:flex;align-items:center;gap:7px}
+.steps button small{font-size:12px;color:var(--ink2);font-family:var(--mono)}
+.steps button i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:600 12px/1 var(--mono);background:var(--card);color:var(--ink2);font-style:normal;flex:none;transition:background .25s,color .25s}
+.steps button[aria-current=true]{background:var(--c);color:#fff}
+.steps button[aria-current=true] small{color:#ffffffc8}
+.steps button[aria-current=true] i{background:#fff;color:var(--c)}
+.steps button.done i{background:color-mix(in srgb,var(--c) 16%,var(--card));color:var(--c)}
+.prog{height:4px;border-radius:4px;background:var(--soft2);margin-top:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--c);border-radius:inherit;animation:fill .7s var(--ease) both}
+@keyframes fill{from{width:var(--from)}}
+@media (max-width:1180px){.steps button small{display:none}}
+@media (max-width:560px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stepbody{margin-top:16px;display:grid;gap:14px}
+.stepbody h3{font-size:20px}
+.whole{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+@media (max-width:1180px){.whole{grid-template-columns:minmax(0,1fr)}}
+.wsec{border:1.5px solid var(--line);border-radius:18px;padding:16px 18px 18px;display:grid;gap:12px;align-content:start;animation:in .5s var(--ease) both}
+.wsec:nth-child(2){animation-delay:.06s}.wsec:nth-child(3){animation-delay:.12s}.wsec:nth-child(4){animation-delay:.18s}
+.wn{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:var(--c)}
+.wn i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:var(--c);color:#fff;font:600 12px/1 var(--mono)}
+.wn small{font:400 12px var(--mono);color:var(--ink3);margin-left:auto}
+.wsec h3{font-size:18px}
+.lead{font-size:16.5px}
+.facts{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.facts li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;padding:12px 14px;border-radius:14px;background:var(--soft);align-items:start;animation:in .5s var(--ease) both}
+.facts li:nth-child(2){animation-delay:.07s}.facts li:nth-child(3){animation-delay:.14s}
+.facts .ic{width:34px;height:34px;border-radius:10px;background:var(--card);display:grid;place-items:center;color:var(--c)}
+.facts small{display:block;color:var(--ink3);font-size:13px;margin-top:2px}
+.so{padding:14px 16px;border-radius:14px;border:1.5px dashed color-mix(in srgb,var(--c) 45%,transparent);font-size:16px;animation:in .5s var(--ease) .22s both}
+.so b{color:var(--c)}
+.todo{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.todo li{display:flex;gap:10px;align-items:flex-start;animation:in .5s var(--ease) both}
+.todo li::before{content:"";flex:none;width:18px;height:18px;border-radius:6px;border:2px solid var(--c);margin-top:3px}
+.moves{display:grid;margin:0;padding:0;list-style:none;position:relative}
+.moves li{display:grid;grid-template-columns:48px 16px minmax(0,1fr);gap:10px;padding:8px 0;animation:in .5s var(--ease) both}
+.moves time{font:500 14px/1.6 var(--mono);color:var(--ink2);text-align:right}
+.moves .dot{width:14px;height:14px;border-radius:50%;margin-top:6px;background:var(--card);border:3px solid var(--soft2);position:relative;z-index:1}
+.moves li.tr .dot{border-color:var(--c);background:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 15%,transparent)}
+.moves::before{content:"";position:absolute;left:64px;top:18px;bottom:18px;width:2px;background:linear-gradient(var(--c),var(--soft2));transform-origin:top;animation:grow .9s var(--ease) both}
+@keyframes grow{from{scale:1 0}}
+.pillx{display:inline-flex;align-items:center;gap:6px;font:500 13.5px/1.2 var(--mono);padding:6px 9px;border-radius:8px;margin-bottom:5px}
+.pillx.buy{background:color-mix(in srgb,var(--up) 12%,transparent);color:var(--up)}
+.pillx.sell{background:color-mix(in srgb,var(--down) 10%,transparent);color:var(--down)}
+.pillx.none{background:var(--soft);color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{padding:14px 16px;border-radius:14px;background:var(--soft);animation:in .5s var(--ease) both}
+.grid2 .box:nth-child(2){animation-delay:.06s}.grid2 .box:nth-child(3){animation-delay:.12s}.grid2 .box:nth-child(4){animation-delay:.18s}
+.box h4{font-size:14px;color:var(--ink2);font-weight:600;margin-bottom:5px}
+.box.good{background:color-mix(in srgb,var(--up) 7%,#fff)}.box.good h4{color:var(--up)}
+.box.bad{background:color-mix(in srgb,var(--down) 6%,#fff)}.box.bad h4{color:var(--down)}
+.box.lesson{background:color-mix(in srgb,var(--c) 9%,var(--soft))}.box.lesson h4{color:var(--c)}
+.own{font-size:14px}
+.own summary{cursor:pointer;color:var(--ink2);min-height:36px;display:inline-flex;align-items:center;gap:6px;list-style:none}
+.own summary::-webkit-details-marker{display:none}
+.own summary svg{transition:rotate .25s var(--ease)}
+.own[open] summary svg{rotate:90deg}
+.own::details-content{height:0;overflow:clip;transition:height .35s var(--ease),content-visibility .35s allow-discrete}
+.own[open]::details-content{height:auto}
+.own div{font:400 13.5px/1.6 var(--mono);color:var(--ink2);background:var(--soft);border-left:2px solid var(--c);padding:10px 12px;border-radius:0 10px 10px 0;margin-top:4px}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;background:var(--soft);font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:scale .15s ease-out,background .2s}
+.btn:active{scale:.96}
+.btn.pri{background:var(--c);color:#fff}
+.btn.pri svg{transition:translate .25s var(--ease)}
+.btn.pri:hover svg{translate:3px 0}
+.btn[disabled]{opacity:.35;cursor:default}
+
+.trl{display:grid;gap:8px}
+.daylab{font-size:13px;color:var(--ink3);margin:8px 0 0;font-weight:600}
+.t{border-radius:14px;background:var(--soft);overflow:hidden;transition:box-shadow .3s,background .3s}
+.t:hover{background:color-mix(in srgb,var(--c) 6%,var(--soft))}
+.t.open{background:var(--card);box-shadow:0 0 0 1.5px color-mix(in srgb,var(--c) 30%,transparent),var(--sh)}
+.t>button{width:100%;display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;text-align:left}
+.badge{width:48px;height:48px;border-radius:12px;background:var(--card);display:grid;place-items:center;font:600 12px/1 var(--mono);box-shadow:inset 0 0 0 1px var(--line)}
+.t .what b{display:block;font-weight:600}
+.t .what span{font-size:14px;color:var(--ink2)}
+.t .res{text-align:right;font:600 17px/1.2 var(--mono)}
+.t .res small{display:block;font:400 13px var(--mono)}
+.t .more{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.t.open .more{grid-template-rows:1fr}
+.t .more>div{overflow:hidden}
+.t .in{padding:0 14px 14px;display:grid;gap:10px}
+.t svg{width:100%;height:70px;display:block;background:var(--soft);border-radius:10px}
+.t.shake{animation:shake .4s}
+@keyframes shake{25%{translate:-4px 0}50%{translate:4px 0}75%{translate:-2px 0}}
+.why{display:grid;gap:6px;font-size:15px}
+.why div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:8px}
+.why b{font:500 13px/1.75 var(--mono);color:var(--ink2)}
+.filt{display:flex;gap:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:0 14px;border-radius:999px;background:var(--soft);color:var(--ink2);font-weight:600;transition:background .2s,color .2s,scale .15s ease-out}
+.chip:active{scale:.95}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff}
+
+.retro{display:grid;gap:14px}
+.score3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.score3 div{background:var(--soft);border-radius:14px;padding:12px 14px;animation:in .5s var(--ease) both}
+.score3 div:nth-child(2){animation-delay:.06s}.score3 div:nth-child(3){animation-delay:.12s}
+.score3 small{display:block;font-size:13px;color:var(--ink2)}
+.score3 b{font:600 18px/1.3 var(--mono)}
+.chg{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.chg li{display:grid;grid-template-columns:84px minmax(0,1fr);gap:10px;align-items:start}
+.chg li span{font:600 12.5px/1 var(--mono);padding:6px 8px;border-radius:8px;text-align:center}
+.chg .keep{background:color-mix(in srgb,var(--up) 12%,transparent);color:var(--up)}
+.chg .drop{background:color-mix(in srgb,var(--down) 10%,transparent);color:var(--down)}
+.chg .new{background:color-mix(in srgb,var(--c) 12%,transparent);color:var(--c)}
+.chg .rule{background:var(--soft2);color:var(--ink)}
+.ref{padding:16px;border-radius:16px;background:var(--ink);color:#fff;display:grid;grid-template-columns:54px minmax(0,1fr);gap:4px 14px;align-items:center}
+.ref .av{grid-row:span 2;width:54px;height:54px;border-radius:16px;background:#ffffff14;display:grid;place-items:center}
+.ref .av svg{width:48px;height:48px}
+.ref h4{font-size:14px;color:#ffffffb0;font-weight:500}
+.wait{padding:22px;border-radius:16px;background:var(--soft);text-align:center;color:var(--ink2);display:grid;justify-items:center;gap:10px}
+.wait svg{width:64px;height:64px}
+
+.ideas{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.idea{background:var(--soft);border-radius:14px;padding:14px;display:grid;gap:8px;align-content:start;animation:in .5s var(--ease) both;transition:translate .25s var(--ease),box-shadow .25s}
+.idea:hover{translate:0 -2px;box-shadow:var(--sh)}
+.idea:nth-child(2){animation-delay:.06s}.idea:nth-child(3){animation-delay:.12s}.idea:nth-child(4){animation-delay:.18s}
+.st{justify-self:start;font-size:13px;font-weight:600;padding:5px 9px;border-radius:999px}
+.st.testing{background:color-mix(in srgb,var(--tort) 12%,transparent);color:var(--tort)}
+.st.works{background:color-mix(in srgb,var(--up) 13%,transparent);color:var(--up)}
+.st.dropped{background:color-mix(in srgb,var(--down) 11%,transparent);color:var(--down)}
+.st.idea{background:var(--soft2);color:var(--ink2)}
+.idea h4{font-size:16px;line-height:1.25}
+.idea p{font-size:14.5px;color:var(--ink2)}
+.pips{display:flex;gap:4px;flex-wrap:wrap}
+.pips i{width:12px;height:12px;border-radius:50%;background:var(--soft2);animation:pop .45s var(--spring) both}
+.pips i.w{background:var(--up)}.pips i.l{background:var(--down)}
+@keyframes pop{from{scale:0}}
+.idea small{font-size:13px;color:var(--ink3)}
+
+.loop{width:100%;height:auto;display:block}
+.how{display:grid;gap:14px}
+.cast{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:1180px){.cast{grid-template-columns:minmax(0,1fr)}}
+.cast>div{background:color-mix(in srgb,var(--c) 6%,var(--soft));border-radius:14px;padding:14px;display:grid;gap:6px;align-content:start}
+.cast .av{width:56px;height:56px;border-radius:16px;background:color-mix(in srgb,var(--c) 14%,#fff);display:grid;place-items:center}
+.cast .av svg{width:50px;height:50px}
+.cast h4{font-size:16px}
+.cast p{font-size:14.5px;color:var(--ink2)}
+.cast ul{margin:4px 0 0;padding:0;list-style:none;display:grid;gap:2px;font-size:14px}
+.cast li{display:grid;grid-template-columns:62px minmax(0,1fr)}
+.cast li b{font:500 13px/1.7 var(--mono);color:var(--ink2)}
+.fine{font-size:13px;color:var(--ink3)}
+
+.burst{position:fixed;width:8px;height:8px;border-radius:2px;pointer-events:none;z-index:50}
+@media (max-width:980px){
+  .app{height:auto}
+  .main{flex-direction:column}
+  .left,.right{flex:none}
+  .xbtn,.siderail{display:none!important}
+  .chartc{min-height:520px}
+  .view{overflow:visible}
+  .stamp{display:none}
+}
+@media (max-width:820px){
+  .hero{grid-template-rows:auto auto auto}
+  #heroGl{height:50svh;top:64px;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+  .hero .scrim{background:linear-gradient(0deg,#fff1e8 0%,rgb(255 241 232/.85) 40%,transparent 56%)}
+  .hero-in{max-width:none;padding-top:38svh;padding-bottom:20px}
+  .racers{grid-template-columns:minmax(0,1fr);width:auto}
+  .cue,.live,.logo small{display:none}
+  .cta{padding:0 16px;white-space:nowrap}
+  .logo{font-size:17px}
+  .tiles{grid-template-columns:minmax(0,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<section class="hero" id="top">
+  <canvas id="heroGl" aria-hidden="true"></canvas>
+  <div class="scrim"></div>
+  <div class="tag hare" id="hH"></div><div class="tag tort" id="hT"></div><div class="tag spx" id="hS"></div>
+  <header class="top">
+    <div class="logo">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><path d="M6 27c4-1 6-6 10-6s5 4 9 2 4-8 9-9" fill="none" stroke="var(--tort)" stroke-width="3" stroke-linecap="round"/><path d="M6 20c3 0 5-7 9-7s6 6 9 3 5-5 10-5" fill="none" stroke="var(--hare)" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>The Tortoise and the Hare<small>Two AI traders vs. the stock market</small></span>
+    </div>
+    <span class="live" id="live"><i></i><span id="liveT">Loading…</span></span>
+    <a class="cta" href="#race">Follow the race <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+  </header>
+  <div class="hero-in">
+    <p class="eyebrow" id="eyebrow"></p>
+    <h1 id="h1"></h1>
+    <p class="lede">Two AI bots each got <b>$50,000 of pretend money</b> on December 14. They read the news, make a plan and trade on their own. <b>Mr. Market</b>, the S&amp;P 500, is the pace to beat. Every move is explained here in plain English.</p>
+    <div class="racers" id="racers"></div>
+  </div>
+  <div class="cue" aria-hidden="true">Scroll<svg width="18" height="18" viewBox="0 0 18 18"><path d="M4 7l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2"/></svg></div>
+  <div class="ticker" aria-label="Latest moves"><div class="rail" id="rail"></div></div>
+</section>
+
+<div class="trk">
+<div class="app" id="race">
+  <header class="bar">
+    <div class="ttl"><a href="#top" aria-label="Back to the top"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>The race</div>
+    <div class="seg" id="who" role="group" aria-label="Which bot">
+      <i class="k" aria-hidden="true"></i>
+      <button data-b="hare" class="hare" aria-pressed="true"><span class="face" data-ava="hare"></span>The Hare</button>
+      <button data-b="tort" class="tort" aria-pressed="false"><span class="face" data-ava="tort"></span>The Tortoise</button>
+    </div>
+    <div class="days" id="days" role="group" aria-label="Which day"></div>
+    <span class="stamp" id="stamp"></span>
+  </header>
+
+  <main class="main">
+    <section class="left">
+      <div class="tiles" id="tiles"></div>
+      <div class="card chartc glow" id="chartc">
+        <div class="ch-head">
+          <div class="quote"><span class="qwho" id="qwho"></span><span class="qpx" id="qpx"></span><span class="qchg" id="qchg"></span></div>
+          <div class="ctl">
+            <div class="ctl-row">
+              <div class="mseg" id="cmode" role="group" aria-label="Chart type"><i class="k" aria-hidden="true"></i><button data-m="line" aria-pressed="true">Race</button><button data-m="candle" aria-pressed="false">Candles</button></div>
+              <button class="xbtn" id="xL" aria-pressed="false"></button>
+            </div>
+            <div class="rng" id="rng" role="group" aria-label="Time range"><button data-r="1w">1W</button><button data-r="2w">2W</button><button data-r="all">ALL</button></div>
+          </div>
+        </div>
+        <div class="plot" id="plot"><svg id="chart" role="img" aria-label="Chart of the race"></svg><div class="lgd" id="lgd"></div></div>
+      </div>
+      <button class="siderail" id="railL"></button>
+    </section>
+
+    <section class="card right glow" id="panel">
+      <div class="phead">
+        <div class="tabs" role="tablist" id="tabs">
+          <i class="ul" aria-hidden="true"></i>
+          <button role="tab" data-v="day" aria-selected="true">Their day</button>
+          <button role="tab" data-v="trades" aria-selected="false">Every trade</button>
+          <button role="tab" data-v="retro" aria-selected="false">Weekly retros</button>
+          <button role="tab" data-v="ideas" aria-selected="false">Ideas</button>
+          <button role="tab" data-v="how" aria-selected="false">How it works</button>
+        </div>
+        <button class="xbtn" id="xR" aria-pressed="false"></button>
+      </div>
+      <div class="view" id="view" role="tabpanel"></div>
+      <button class="siderail" id="railR"></button>
+    </section>
+  </main>
+</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const usd = (v) => (v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
+const sgn = (v) => (v > 0 ? '+' : '') + usd(v);
+const pc = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
+const NAME = { hare: 'The Hare', tort: 'The Tortoise', spx: 'Mr. Market' };
+const SHORT = { hare: 'Hare', tort: 'Tortoise', spx: 'Mr. Market' };
+const COL = { hare: '#f0381f', tort: '#1f56d8', spx: '#eba313' };
+const ORD = ['1st', '2nd', '3rd'];
+
+/* ================= the avatars (SVG) ================= */
+const EYE = { hare: '#ff4a2b', tort: '#3d7bff', spx: '#f0a400' };
+function eyes(kind, mood, y, col) {
+  const c = col || EYE[kind];
+  if (mood === 'happy') return `<g class="eyes happy glow" style="color:${c}"><path d="M22.5 ${y + 6} q3.2 -6 6.4 0 M35.1 ${y + 6} q3.2 -6 6.4 0" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/></g>`;
+  if (mood === 'sad') return `<g class="eyes sad glow" style="color:${c}"><rect x="23" y="${y + 2.5}" width="6" height="5" rx="2.5" fill="${c}" transform="rotate(-16 26 ${y + 5})"/><rect x="35" y="${y + 2.5}" width="6" height="5" rx="2.5" fill="${c}" transform="rotate(16 38 ${y + 5})"/></g>`;
+  return `<g class="eyes glow" style="color:${c};animation-delay:${(Math.random() * 4).toFixed(2)}s"><rect x="23" y="${y}" width="6" height="8.5" rx="3" fill="${c}"/><rect x="35" y="${y}" width="6" height="8.5" rx="3" fill="${c}"/><circle cx="27.3" cy="${y + 2.2}" r="1.1" fill="#fff" opacity=".85"/><circle cx="39.3" cy="${y + 2.2}" r="1.1" fill="#fff" opacity=".85"/></g>`;
+}
+const cheeks = (y, a, b) => `<circle cx="${a}" cy="${y}" r="2.7" fill="#ff9fb4" opacity=".9"/><circle cx="${b}" cy="${y}" r="2.7" fill="#ff9fb4" opacity=".9"/>`;
+const OUT = 'stroke="#15161a" stroke-opacity=".14" stroke-width="1"';
+function avatar(kind, mood = 'neutral') {
+  if (kind === 'hare') return `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true">
+    <g transform="rotate(-12 26 26)"><rect x="20.5" y="1" width="11" height="28" rx="5.5" fill="#fff" ${OUT}/><rect x="23.8" y="5" width="4.4" height="18" rx="2.2" fill="#ffab9e"/></g>
+    <g class="earR"><g transform="rotate(15 38 26)"><rect x="32.5" y="4" width="11" height="25" rx="5.5" fill="#fff" ${OUT}/><rect x="35.8" y="8" width="4.4" height="15" rx="2.2" fill="#ffab9e"/></g></g>
+    <circle cx="32" cy="40" r="19" fill="#fff" ${OUT}/>${cheeks(48.5, 17.6, 46.4)}
+    <rect x="19" y="32.5" width="26" height="15" rx="7.5" fill="#1d1f25"/>${eyes('hare', mood, 35.5)}
+    <path d="M30 56.5l-2.6 3.6h2.6l-1.2 3 4-4.4h-2.6l1.4-2.2z" fill="#f0381f"/></svg>`;
+  if (kind === 'tort') return `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true">
+    <circle cx="32" cy="39" r="19" fill="#fff" ${OUT}/>${cheeks(48, 17.4, 46.6)}
+    <g class="ant"><path d="M32 15.5V8" stroke="#1d1f25" stroke-width="1.8"/><circle cx="32" cy="6.5" r="2.8" fill="#5e8cff"/></g>
+    <path d="M11 35.5a21 21 0 0 1 42 0z" fill="#1f56d8"/>
+    <path d="M32 14.6v20.9M19.5 20.5l5 15M44.5 20.5l-5 15M13.6 28.5h36.8" stroke="#fff" stroke-opacity=".5" stroke-width="1.3" fill="none"/>
+    <rect x="9.5" y="33.5" width="45" height="5" rx="2.5" fill="#1d1f25"/>
+    <rect x="19" y="40" width="26" height="13.5" rx="6.75" fill="#1d1f25"/>${eyes('tort', mood, 42.5)}</svg>`;
+  return `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M17 27C8.5 25 6 16 10 9.5c1.6 7 5.5 11 12 12.5z" fill="#eba313"/><path d="M47 27c8.5-2 11-11 7-17.5-1.6 7-5.5 11-12 12.5z" fill="#eba313"/>
+    <ellipse cx="11.5" cy="35" rx="6" ry="3.4" fill="#fbf6ec" ${OUT} transform="rotate(-22 11.5 35)"/><ellipse cx="52.5" cy="35" rx="6" ry="3.4" fill="#fbf6ec" ${OUT} transform="rotate(22 52.5 35)"/>
+    <circle cx="32" cy="38" r="19" fill="#fbf6ec" ${OUT}/><path d="M27 20.5q5-4 10 0" stroke="#eba313" stroke-width="2.4" fill="none" stroke-linecap="round"/>${cheeks(45.5, 17, 47)}
+    <rect x="19" y="30" width="26" height="13.5" rx="6.75" fill="#1d1f25"/>${eyes('spx', mood, 32.5)}
+    <ellipse cx="32" cy="50" rx="9.5" ry="5.2" fill="#f3dcaa"/><circle cx="28.6" cy="49.6" r="1.3" fill="#8f5c00"/><circle cx="35.4" cy="49.6" r="1.3" fill="#8f5c00"/>
+    <circle cx="32" cy="56" r="3.2" fill="none" stroke="#eba313" stroke-width="1.8"/></svg>`;
+}
+const REF = `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="36" r="19" fill="#fff"/><rect x="13" y="20" width="38" height="8" rx="4" fill="#2a2c33"/><rect x="22" y="12" width="20" height="10" rx="4" fill="#2a2c33"/><rect x="19" y="31" width="26" height="13.5" rx="6.75" fill="#1d1f25"/>${eyes('spx', 'neutral', 33.5, '#ffffff')}<path d="M26 51h12" stroke="#15161a" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+addEventListener('pointermove', (e) => {
+  document.documentElement.style.setProperty('--ex', ((e.clientX / innerWidth) * 2 - 1).toFixed(2));
+  document.documentElement.style.setProperty('--ey', ((e.clientY / innerHeight) * 2 - 1).toFixed(2));
+}, { passive: true });
+
+/* ================= data: the sample below, replaced by data/race.json when it loads ================= */
+let N = 13;
+let DL = ['Mon Dec 14', 'Tue Dec 15', 'Wed Dec 16', 'Thu Dec 17', 'Fri Dec 18', 'Mon Dec 21', 'Tue Dec 22', 'Wed Dec 23', 'Thu Dec 24', 'Mon Dec 28', 'Tue Dec 29', 'Wed Dec 30', 'Thu Dec 31'];
+let HARE_PNL = [212, -148, 390, 75, -260, 410, 188, -95, 60, 330, -120, 240, -42];
+let HARE_CUM = HARE_PNL.reduce((a, v) => (a.push((a.at(-1) || 0) + v), a), []);
+let HARE = HARE_CUM.map((v) => v / 500);
+let TORT = [0.4, 0.9, 0.6, 1.4, 1.1, 1.9, 2.6, 2.4, 2.7, 3.3, 2.9, 3.6, 3.1];
+let SPX = [0.2, 0.5, 0.1, 0.6, 0.3, 0.8, 1.1, 0.9, 1.2, 1.5, 1.0, 1.4, 1.2];
+let CUM = { hare: HARE, tort: TORT, spx: SPX };
+const DAYCH = (a) => a.map((v, i) => +(v - (i ? a[i - 1] : 0)).toFixed(2));
+let DCH = { hare: DAYCH(HARE), tort: DAYCH(TORT), spx: DAYCH(SPX) };
+let BASE = { hare: 50000, tort: 50000 }, WEEKS = [[0, 4], [5, 8], [9, 12]], META = { sample: true, feed: null };
+const dayLab = (i) => (DL[i] ? { lab: DL[i].slice(0, 3), d: DL[i].slice(4) } : { lab: '', d: '' });
+const hasNote = (i) => !!(DAY.hare[i] || DAY.tort[i]);
+const weekOf = (i) => Math.max(0, WEEKS.findIndex(([a, b]) => i >= a && i <= b));
+const rich = (t) => esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+const rankOf = (i) => { const r = [['hare', HARE[i]], ['tort', TORT[i]], ['spx', SPX[i]]].sort((a, b) => b[1] - a[1]); return Object.fromEntries(r.map(([k], n) => [k, n])); };
+
+let DAY = {
+  hare: {
+    9: { used: 15400, sum: 'One trade, one win! I waited for Palantir to dip after good news, bought, and sold at my target.',
+      research: [['Palantir was upgraded to “buy” by a big bank before the market opened.', 'Bloomberg, 7:10am'], ['Korean chip exports were up 40% from a year ago, which lifts chip stocks like Micron.', 'Reuters, 6:45am'], ['It’s a holiday week: fewer people trading means prices can jump more on less news.', 'Its own notes']],
+      concl: 'Two stocks have real news behind them today: **Palantir and Micron**.',
+      plan: 'Watch Palantir and Micron. Buy only after the first dip of the morning holds, and never in the first 10 minutes.', todo: ['Skip anything before 9:40, when prices jump around the most', 'Keep the possible loss on each trade under $300', 'Sell Palantir near $175 if it gets there'],
+      moves: [['9:52', 'buy', 'Bought 90 Palantir at $171.20', 'The first dip held at the level it was watching, so it bought about $15,400 worth, with an automatic sell at $168 if it was wrong.'], ['11:40', 'sell', 'Sold 90 Palantir at $174.87', 'Reached its target. Profit: $330.'], ['12:30', 'none', 'Passed on Micron', 'Micron never dipped the way it wanted, so it stayed out.'], ['3:30', 'none', 'Owns nothing for the night', 'Nothing left to close.']],
+      good: 'Waited for the dip, exactly like the plan said, and sold at its target.', bad: 'Nothing big. Micron rose 2% without it, but it never offered the buy it wanted.', lesson: 'Patience is paying: 5 of its last 6 “first dip after good news” trades made money.', next: 'Still a quiet holiday week. Same plan tomorrow.',
+      own: 'H-004 PLTR gap +3.8% on upgrade; first 5m pullback held 170.90 → entry 171.20, stop 168.00, target 175. +1.15R. MU no setup.' },
+    10: { used: 12000, sum: 'One trade, one loss. I bet Tesla would fall after a jump with no news, and it just kept rising.',
+      research: [['Interest rates on US government bonds rose this morning. Higher rates often weigh on tech stocks.', 'CNBC, 7:30am'], ['Tesla was up 3% before the open with no news anyone could find.', 'Its own price check'], ['No big company reports today.', 'Earnings calendar']],
+      concl: 'A day that could be **weak for tech**, and one odd jump in Tesla.',
+      plan: 'Trade smaller today. Try the “bet a no-news jump fades” idea on Tesla, with a tight safety exit.', todo: ['Bet Tesla falls only if it slips below its morning average', 'Automatic exit if Tesla goes above $402.40', 'Use at least $5,000 (the daily minimum)'],
+      moves: [['10:20', 'sell', 'Bet Tesla falls: 30 shares at $398.40', 'Tesla slipped below its morning average, so it bet on a fade, about $12,000 worth.'], ['11:05', 'buy', 'Safety exit: bought back at $402.40', 'Tesla kept climbing and hit the automatic exit. Loss: $120.'], ['12:30', 'none', 'Nothing else worth trading', 'Tech was weak, as expected. It sat out the rest of the day.']],
+      good: 'The safety exit worked: the loss stayed small, exactly as planned.', bad: 'It bet against a rising stock for no reason except “it rose.” That idea is now 1 win in 4.', lesson: 'Stop fighting stocks that go up for no clear reason: they can keep going.', next: 'Back to what works: buying the first dip after real news.',
+      own: 'H-006 TSLA short 398.40 / stop 402.40, −1R (−$120). H-006 1W/3L, judge after 6. Day −$120, deployed $11,952 ✓.' },
+    11: { used: 16500, sum: 'One trade, one win. Micron again: I waited out a 10am report, then bought the dip.',
+      research: [['Samsung said it expects better chip sales next year. Chip stocks rose before the open.', 'Reuters, 6:20am'], ['A report on how confident shoppers feel comes out at 10:00 and can move the whole market.', 'Economic calendar'], ['Oil fell 2% overnight; airline stocks are higher.', 'MarketWatch, 7:05am']],
+      concl: '**Micron** has real news behind it again, but wait until after the 10am report.',
+      plan: 'Buy Micron’s first dip, but only after the 10:00 report is out.', todo: ['No trades from 9:55 to 10:05', 'Automatic exit at $108.60', 'Sell near $111.50'],
+      moves: [['10:12', 'buy', 'Bought 150 Micron at $109.80', 'The report was fine; Micron dipped and bounced. About $16,500 worth.'], ['12:30', 'none', 'Held through a lunchtime dip', 'Micron fell to $109.00, close to its exit, then recovered.'], ['2:05', 'sell', 'Sold 150 Micron at $111.40', 'Near its target. Profit: $240.']],
+      good: 'Waited out the 10:00 report, then got a clean buy.', bad: 'Nearly got knocked out at lunch: its safety exit was set too close.', lesson: 'On choppy afternoons, leave a bit more room before the automatic exit.', next: 'Last trading day of the year: expect it to be quiet.',
+      own: 'H-004 MU entry 109.80 stop 108.60 target 111.50 → exit 111.40, +1.33R. MAE −0.80 (67% of risk). Consider ATR-based stop.' },
+    12: { used: 35000, sum: 'Three trades: one win, two losses, down $42. My best idea worked again; my Tesla bet didn’t.',
+      research: [['A big chip order story has Micron rising before the open.', 'Bloomberg, 7:40am'], ['Tesla is up 5% before the open, again with no clear news.', 'Its own price check'], ['Last trading day of the year; many big investors are away.', 'Its own notes']],
+      concl: '**Micron** fits its best idea. Tesla tempts its worst one.',
+      plan: 'Buy Micron if its first dip holds. One last, small test of the Tesla “fade” idea.', todo: ['Micron: automatic exit at $110', 'Tesla: half the usual size, exit above $408', 'Own nothing by 3:30pm'],
+      moves: [['9:41', 'buy', 'Bought 120 Micron at $112.40', 'Its first dip held. About $13,500 worth, automatic sell at $110.'], ['10:15', 'sell', 'Bet Tesla falls: 40 shares at $402.10', 'A 5% jump with no news. Half size, exit above $408.'], ['11:02', 'sell', 'Sold 120 Micron at $114.10', 'It stalled near $114, so it took the profit early: +$204.'], ['12:30', 'buy', 'Safety exit on Tesla at $407.20', 'Tesla kept rising: −$204.'], ['1:05', 'buy', 'Bought 300 SoFi at $18.20', 'Held steady while the market slipped. About $5,500 worth.'], ['3:31', 'sell', 'Sold 300 SoFi at $18.06', 'End of the day: it owns nothing overnight. −$42.']],
+      good: 'Its best idea (buy the first dip after good news) worked again.', bad: 'Sold Micron before its target, and the Tesla bet lost again.', lesson: 'Hold to the target unless the price actually breaks down. A pause isn’t a reason to sell.', next: 'Market closed Friday for New Year’s. Weekly retro on Saturday.',
+      own: 'Day −$42: MU +204 (+0.7R, exited early: deviation), TSLA −204 (−1R), SOFI −42. H-004 6W/2L. H-006 1W/4L → drop at retro.' },
+  },
+  tort: {
+    9: { sum: 'No trades today. I was up 0.6% while the market rose 0.3%: my chip companies led again.',
+      research: [['Korean chip exports were up 40% from a year ago: good news for the chip companies it owns.', 'Reuters, 6:45am'], ['Eli Lilly’s new weight-loss pill moved a step closer to approval.', 'FDA calendar'], ['Holiday week: quieter trading.', 'Its own notes']],
+      concl: 'Nothing in the news breaks its reasons for owning **what it owns**.',
+      plan: 'Stay fully invested. No changes unless something breaks.', todo: ['Check each holding’s news', 'Keep cash under 2% of the account'],
+      moves: [['8:30', 'none', 'No trades before the open', 'All five holdings still fit the plan.'], ['3:40', 'none', 'No trades before the close', 'Nothing changed during the day.']],
+      good: 'Its chip-heavy mix beat the market again: +0.6% vs +0.3%.', bad: 'Nothing went wrong.', lesson: 'Doing nothing is fine when nothing has changed.', next: 'Watch interest rates: rising rates usually hurt its chip stocks.',
+      own: 'MTD +3.3% vs SPY +1.5% (+1.8pts). No orders. Cash 1.1%.' },
+    10: { sum: 'Down 0.4%, but the market fell 0.5%, so I still won the day by a hair. Added a little Costco.',
+      research: [['Interest rates rose; tech stocks fell early.', 'CNBC, 7:30am'], ['Costco reported strong December sales: up 8% from last year.', 'Costco press release, 4:15pm yesterday']],
+      concl: 'A rough day for chips, but **Costco** just gave a reason to own more of it.',
+      plan: 'Don’t sell a long-term idea over one bad day. Use the leftover cash on Costco.', todo: ['Buy about $2,000 of Costco near the close', 'Keep chips below half of the account'],
+      moves: [['8:30', 'none', 'No trades before the open', 'It waited to see how the day went.'], ['3:40', 'buy', 'Bought 2 Costco at $1,012', 'Strong December sales, and the leftover cash was doing nothing.']],
+      good: 'Lost less than the market on a down day.', bad: 'Its chip companies fell harder than the market for most of the day.', lesson: 'Owning a store like Costco next to the chip makers softens the bad days.', next: 'Samsung’s outlook comes out tomorrow: big for chips.',
+      own: 'Day −0.4% vs SPY −0.5%. +2 COST @1012 (H-002 consumer ballast). Cash 0.3%. Semis 52%: over the 50% soft cap.' },
+    11: { sum: 'Up 0.7% vs the market’s 0.4%. I took some profit on Broadcom and spread it across 25 chip companies.',
+      research: [['Samsung raised its outlook for next year: chip stocks rose.', 'Reuters, 6:20am'], ['Broadcom hit an all-time high yesterday; it’s now 26% of the account.', 'Its own account check']],
+      concl: 'Good news, but **too much** of its money now rides on one company.',
+      plan: 'Sell a third of Broadcom at its high. Put the money into a chip fund that owns 25 chip companies.', todo: ['Sell about $3,400 of Broadcom', 'Buy the same amount of the chip fund (SMH)', 'Stay fully invested'],
+      moves: [['8:30', 'none', 'Plan set before the open', 'It decided to wait for the close to see if Broadcom kept rising.'], ['3:40', 'sell', 'Sold 11 Broadcom at $312', 'A third of its Broadcom, at a new high: +$248 on those shares.'], ['3:41', 'buy', 'Bought 11 chip fund (SMH) at $309', 'Same money, now spread across 25 chip companies.']],
+      good: 'Locked in a gain without leaving chips, which are still leading.', bad: 'Broadcom kept rising after it sold. It’s fine with that.', lesson: 'Spreading a winner out lowers the risk without giving up the idea.', next: 'Last day of December: don’t do anything big before the month is scored.',
+      own: 'Trim AVGO 11 @312 (+$248 realized), +11 SMH @309. AVGO 26%→18%. MTD +3.6% vs +1.4%.' },
+    12: { sum: 'December is done: +3.1% against the market’s +1.2%. I won my first month by 1.9 points!',
+      research: [['Last trading day of the month and the year.', 'Calendar'], ['Nothing new about its five holdings.', 'Its own news check']],
+      concl: 'It’s **2.2 points ahead** going into the last day. No reason to take risks.',
+      plan: 'Keep everything as it is and let December finish.', todo: ['No trades unless something breaks', 'Write down what to change for January'],
+      moves: [['8:30', 'none', 'No trades before the open', 'All five holdings still fit the plan.'], ['3:40', 'none', 'No trades before the close', 'The market dipped, and so did it. Still ahead by 1.9 points.']],
+      good: 'Won December: +3.1% vs +1.2%.', bad: 'About two thirds of its lead came from chips: one bad week for chips could erase it.', lesson: 'A big lead from one industry is luck until it works in a second one.', next: 'January: keep chips under 45% of the account, find a second source of gains.',
+      own: 'Dec +3.10% vs SPY +1.20% (+1.90pts). 66% of excess from semis. Jan plan: semis ≤45%.' },
+  },
+};
+
+let TRADES = {
+  hare: [
+    ['Dec 31', 'MU', 'Micron', 'Bought', 204, 1.5, 'Its first dip after big good news held a level it was watching.', 'It stalled near $114, so it took the profit early.', '1h 21m', 3],
+    ['Dec 31', 'TSLA', 'Tesla', 'Bet it falls', -204, -1.3, 'Jumped 5% with no news. Those jumps often fade.', 'It kept rising and hit the safety exit.', '2h 15m', 8],
+    ['Dec 31', 'SOFI', 'SoFi', 'Bought', -42, -0.8, 'Held steady while the whole market slipped.', 'End of the day: the Hare owns nothing overnight.', '2h 26m', 11],
+    ['Dec 30', 'MU', 'Micron', 'Bought', 240, 1.5, 'Good chip news from Samsung; bought the dip after the 10am report.', 'Sold near its target.', '3h 53m', 5],
+    ['Dec 29', 'TSLA', 'Tesla', 'Bet it falls', -120, -1.0, 'Up 3% with no news, then slipped below its morning average.', 'Kept rising; safety exit.', '45m', 9],
+    ['Dec 28', 'PLTR', 'Palantir', 'Bought', 330, 2.1, 'Upgraded by a big bank; its first dip held.', 'Hit its target.', '1h 48m', 2],
+  ],
+  tort: [
+    ['Dec 30', 'AVGO', 'Broadcom (a third of it)', 'Sold', 248, 7.9, 'Bought Dec 16 after its earnings showed AI sales doubling.', 'Sold a third at a new high so one company isn’t too much of the account.', '14 days', 7],
+    ['Dec 30', 'SMH', 'a chip fund (25 companies)', 'Bought', 0, 0, 'The Broadcom money, spread across 25 chip companies.', 'Still holding.', 'open', 6, true],
+    ['Dec 29', 'COST', 'more Costco', 'Bought', 12, 0.6, 'Strong December sales report.', 'Still holding.', 'open', 4, true],
+    ['Dec 17', 'NKE', 'Nike', 'Bought', -310, -4.2, 'Cheap compared to its history, ahead of its sales report.', 'Sales came in weak: sold within two days.', '2 days', 9],
+    ['Dec 14', 'NVDA', 'Nvidia', 'Bought', 671, 6.1, 'Biggest seller of AI chips, and its orders are still growing.', 'Still holding.', 'open', 4, true],
+  ],
+};
+
+let RETROS = {
+  hare: [
+    { w: 'Week 1 · Dec 14–18', res: '+$269', used: '5 of 5 days', hit: '3 of 5 green',
+      plain: 'A messy first week. It made $269. Its best trades bought the first dip after good news. Its worst came in the first minutes after the open, when prices jump around the most. So it made one rule: no trades before 9:40.',
+      worked: 'Buying the first dip after real news: 3 wins, 1 loss.', didnt: 'Trading in the first 10 minutes: 3 losses out of 4.',
+      chg: [['rule', 'No trades before 9:40am.'], ['keep', 'Keep testing “first dip after good news.”'], ['new', 'Bet against stocks that jump with no news.']],
+      next: 'Fewer, cleaner trades. At least $5,000 a day, but on its best idea when possible.',
+      ref: 'The Hare met its $5,000 minimum every day, but on two days it seemed to trade just to meet it. Watch whether the minimum pushes it into weak trades.' },
+    { w: 'Week 2 · Dec 21–24', res: '+$563', used: '4 of 4 days', hit: '3 of 4 green',
+      plain: 'Its best week: +$563 in a short holiday week. The 9:40 rule helped: no early losses at all. Its new “bet against no-news jumps” idea is 1 for 2, too early to judge.',
+      worked: 'The 9:40 rule: no early losses. First-dip buys: 3 wins of 3.', didnt: 'A Christmas Eve trade in a half-day market barely moved.',
+      chg: [['keep', 'The 9:40 rule is now part of its playbook.'], ['keep', 'Keep testing the no-news fade, at a smaller size.'], ['rule', 'Skip half-days unless something big happens.']],
+      next: 'Holiday week again: expect thin trading. Same playbook.',
+      ref: 'The Hare’s rules are getting sharper week by week. Its wins come from one idea; the question is whether that idea survives a busier January.' },
+    { w: 'Week 3 · Dec 28–31', wait: 'The Hare writes this retro on Saturday, January 2, after the week ends.' },
+  ],
+  tort: [
+    { w: 'Week 1 · Dec 14–18', res: '+1.1%', used: 'Market +0.3%', hit: 'Ahead 0.8 pts',
+      plain: 'Went all in on day one: mostly chip companies, plus Costco and Nike. Nike’s sales report was bad, so it sold within two days: a $310 loss that could have been bigger. Chips carried the week.',
+      worked: 'Owning the AI chip makers: Nvidia +4%, the chip fund +3%.', didnt: 'Nike: bought it cheap before its report; the report was bad.',
+      chg: [['rule', 'Sell within two days after a bad sales report.'], ['new', 'Bought Broadcom after its strong earnings.'], ['keep', 'Stay fully invested.']],
+      next: 'Look for a second kind of company to own, so it isn’t only chips.',
+      ref: 'The Tortoise is ahead, but nearly all of it is chips. That’s one bet, not five. Worth watching if chips have a bad week.' },
+    { w: 'Week 2 · Dec 21–24', res: '+1.6%', used: 'Market +0.9%', hit: 'Ahead 0.7 pts',
+      plain: 'Another week ahead of the market. Bought Eli Lilly, a drug maker, to own something that doesn’t move with chips. Lilly dipped, but chips kept rising.',
+      worked: 'Chips again, and Costco held steady on a down day.', didnt: 'Eli Lilly is down 1.3% since it bought.',
+      chg: [['new', 'Bought Eli Lilly: a different kind of company.'], ['keep', 'The sell-after-a-bad-report rule (2 for 2).'], ['rule', 'Keep chips under half the account.']],
+      next: 'Last week of December. Protect the lead; don’t chase.',
+      ref: 'Both bots are ahead of where they started. The Tortoise is taking fewer, bigger swings and explaining each one well.' },
+    { w: 'Week 3 · Dec 28–31', wait: 'The Tortoise writes this retro on Saturday, January 2. December’s final score is already in: +3.1% vs the market’s +1.2%.' },
+  ],
+};
+
+let IDEAS = {
+  hare: [
+    ['testing', 'Buy the first dip after big good news', 'When a stock jumps on real news, its first pullback usually bounces.', 'wwlwwwlwww', 'Decide after 12 tries'],
+    ['works', 'No trades before 9:40am', 'Prices whip around right after the open. Waiting avoids bad buys.', 'wwwwlwww', 'Kept: part of its playbook'],
+    ['dropped', 'Bet against jumps with no news', 'Stocks that jump for no reason give it back by afternoon.', 'lwlll', '1 win in 5: being dropped Saturday'],
+    ['idea', 'Wider safety exits on choppy afternoons', 'Leave more room so normal wiggles don’t knock it out.', '', 'From Wednesday’s reflection'],
+  ],
+  tort: [
+    ['testing', 'Own the AI chip makers while orders grow', 'Companies selling AI chips keep beating the market while their orders grow.', 'wwwwwlw', 'Judge at the end of January'],
+    ['works', 'Sell fast after a bad sales report', 'A stock that misses its sales estimate usually keeps sliding for days.', 'ww', 'Kept after 2 for 2'],
+    ['testing', 'Hold a steady store next to the chip makers', 'Costco softens the bad days for chips.', 'wwl', 'Judge at the end of January'],
+    ['idea', 'A 3× fund in calm months', 'In a calm, rising month, a fund that moves 3× the market could win big.', '', 'Not tried: too risky so far'],
+  ],
+};
+
+/* ================= odometer ================= */
+const odo = (el, v) => {
+  if (el.dataset.v === v) return;
+  if (!el.dataset.v || el.dataset.v.length !== v.length) el.innerHTML = [...v].map((c) => /\d/.test(c) ? `<span class="col">${[...Array(10).keys()].map((d) => `<span>${d}</span>`).join('')}</span>` : `<span class="os">${esc(c)}</span>`).join('');
+  el.dataset.v = v; el.setAttribute('aria-label', v);
+  const cols = $$('.col', el), ds = [...v].filter((c) => /\d/.test(c)), sts = $$('.os', el), ss = [...v].filter((c) => !/\d/.test(c));
+  sts.forEach((s, i) => (s.textContent = ss[i]));
+  requestAnimationFrame(() => requestAnimationFrame(() => cols.forEach((c, i) => { c.style.transitionDelay = (RM ? 0 : i * 60) + 'ms'; c.style.translate = `0 calc(${ds[i]} * -1.15em)`; })));
+};
+
+/* ================= state ================= */
+let bot = 'hare', day = 12, tab = 'day', step = 0, tf = 'all', wk = 99, cmode = 'line', rng = 'all', xp = '', hop = () => {};
+try { const s = JSON.parse(localStorage.getItem('th-state') || '{}'); if (s.bot === 'hare' || s.bot === 'tort') bot = s.bot; if (s.tab) tab = s.tab; if (s.cmode === 'line' || s.cmode === 'candle') cmode = s.cmode; if (['1w', '2w', 'all'].includes(s.rng)) rng = s.rng; } catch (e) {}
+const save = () => { try { localStorage.setItem('th-state', JSON.stringify({ bot, tab, cmode, rng })); } catch (e) {} };
+
+/* ================= landing ================= */
+const LONG = (i) => (META.dates ? new Date(META.dates[i] + 'T12:00:00') : new Date(2026, 11, 31)).toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+function headline() {
+  if (!N) {
+    const d = META.start ? new Date(META.start + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : 'soon';
+    return [['The'], ['race'], ['starts'], ...d.split(' ').map((w) => [w])].map((x, i, a) => (i === a.length - 1 ? [x[0] + '.'] : x));
+  }
+  const last = N - 1, d0 = new Date((META.dates ? META.dates[last] : '2026-12-31') + 'T12:00:00');
+  const month = d0.toLocaleDateString('en-US', { month: 'long' });
+  let m0 = last; while (m0 > 0 && (META.dates ? META.dates[m0 - 1].slice(0, 7) === META.dates[last].slice(0, 7) : m0 > 0)) m0--;
+  const t0 = m0 ? ACCT.tort[m0 - 1] : BASE.tort, s0 = m0 ? 1 + SPX[m0 - 1] / 100 : 1;
+  const ahead = ((ACCT.tort[last] / t0 - 1) - ((1 + SPX[last] / 100) / s0 - 1)) * 100, h = HARE_CUM[last];
+  const pts = Math.abs(ahead).toFixed(1);
+  const w = [['The', 'wt'], ['Tortoise', 'wt'], ['is'], [pts], [pts === '1.0' ? 'point' : 'points'], [ahead >= 0 ? 'ahead' : 'behind'], ['of'], ['the'], ['market'], ['in'], [month + '.']];
+  return w.concat([['The', 'wh'], ['Hare', 'wh'], ['is'], ...(Math.round(h) === 0 ? [['even.']] : [[h > 0 ? 'up' : 'down'], [usd(Math.abs(h)) + '.']])]);
+}
+function landing() {
+  const words = headline(), txt = words.map((x) => x[0]).join(' ');
+  if ($('#h1').dataset.t !== txt) {
+    $('#h1').dataset.t = txt;
+    $('#h1').innerHTML = words.map(([w, c], i) => `<span class="w ${c || ''}" style="animation-delay:${(0.15 + i * 0.045).toFixed(3)}s">${esc(w)}</span>`).join(' ');
+  }
+  const L = N - 1, r = N ? rankOf(L) : { hare: 0, tort: 1, spx: 2 }, since = N ? 'since ' + DL[0].slice(4) : 'starts soon';
+  const cards = [
+    ['hare', 'The Hare', 'Day trader. Trades $5,000+ a day, owns nothing overnight.', usd(N ? ACCT.hare[L] : BASE.hare), N ? pc(HARE[L]) : '', N && HARE[L] < 0],
+    ['tort', 'The Tortoise', 'Monthly investor. Always all in, must beat the market each month.', usd(N ? ACCT.tort[L] : BASE.tort), N ? pc(TORT[L]) : '', N && TORT[L] < 0],
+    ['spx', 'Mr. Market', 'The S&P 500: 500 of America’s biggest companies. The pace to beat.', pc(N ? SPX[L] : 0, 2), since, false],
+  ];
+  $('#racers').innerHTML = cards.map(([k, n, sub, v, d, neg]) => `<button class="rc ${k}" data-go="${k}"><span class="av">${avatar(k, k === 'spx' ? 'neutral' : neg ? 'sad' : 'happy')}</span><span class="nm">${n}${N ? `<span class="rank ${r[k] === 0 ? 'r1' : ''}">${ORD[r[k]]}</span>` : ''}</span><span class="vl"><span class="odo" data-to="${esc(v)}"></span><small class="${k === 'spx' ? 'mut' : neg ? 'down' : 'up'}">${d}</small></span><span class="sub">${esc(sub)}</span></button>`).join('');
+  setTimeout(() => $$('#racers .odo').forEach((o) => odo(o, o.dataset.to)), RM ? 0 : 900);
+  $$('#racers .rc').forEach((c) => {
+    c.addEventListener('pointermove', (e) => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; c.style.setProperty('--ry', ((x - 0.5) * 10).toFixed(1) + 'deg'); c.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(1) + 'deg'); c.style.setProperty('--gx', x * 100 + '%'); c.style.setProperty('--gy', y * 100 + '%'); });
+    c.addEventListener('pointerenter', () => hop(c.dataset.go));
+    c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
+    c.onclick = () => { const k = c.dataset.go; if (k === 'spx') tab = 'how'; else { bot = k; tab = 'day'; } save(); render(); $('#race').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); };
+  });
+  const NM = { hare: 'HARE', tort: 'TORTOISE', spx: 'MR. MARKET' };
+  const T = META.feed || [
+    ['hare', 'Sold 300 SoFi at $18.06 (−$42). Owns nothing overnight, as always.'],
+    ['spx', '−0.2% on Thursday, +1.2% for December.'],
+    ['tort', 'No trades. Won December by 1.9 points.'],
+    ['hare', 'Bought 120 Micron at $112.40 after its first dip held.'],
+    ['hare', 'Safety exit on Tesla: −$204. The “bet against no-news jumps” idea is 1 for 5.'],
+    ['tort', 'Lesson: a big lead from one industry is luck until it works in a second one.'],
+    ['hare', 'Lesson: hold to the target unless the price actually breaks down.'],
+    ['tort', 'January plan: keep chips under 45% of the account.'],
+  ];
+  const feed = T.length ? T : [['spx', 'The race starts soon. The bots’ first notes appear here.']];
+  const one = feed.map(([k, t]) => `<span class="${k}"><i></i><b>${NM[k] || ''}</b>${esc(t)}</span>`).join('');
+  if ($('#rail').dataset.t !== one) { $('#rail').dataset.t = one; $('#rail').innerHTML = one + one.replace(/<span class/g, '<span aria-hidden="true" class'); }
+  stamp();
+}
+const ago = (iso) => { const m = Math.round((Date.now() - new Date(iso).getTime()) / 60000); return m < 1 ? 'just now' : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+function stamp() {
+  const live = $('#live');
+  if (META.sample) {
+    $('#liveT').textContent = 'Day 13 · sample data';
+    $('#eyebrow').innerHTML = '<span>Thursday, December 31</span><span>·</span><span>sample data</span>';
+    $('#stamp').innerHTML = 'Sample data<br>for this preview';
+    return;
+  }
+  const age = (Date.now() - new Date(META.updated).getTime()) / 60000, open = META.market && META.market.open;
+  const t = new Date(META.updated).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' }).toLowerCase().replace(' ', '');
+  live.className = 'live' + (open && age > 30 ? ' stale' : open ? '' : ' closed');
+  $('#liveT').textContent = !N ? 'Starts ' + (META.start ? new Date(META.start + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : 'soon')
+    : open && age > 30 ? `Day ${N} · behind: updated ${ago(META.updated)}` : `Day ${N} · ${open ? 'live, ' : ''}updated ${ago(META.updated)}`;
+  $('#eyebrow').innerHTML = N ? `<span>${LONG(N - 1)}</span><span>·</span><span>updated ${t} ET</span>` : `<span>updated ${t} ET</span>`;
+  $('#stamp').innerHTML = `${open ? 'Market open' : 'Market closed'}<br>updated ${ago(META.updated)}`;
+}
+
+/* ================= tracker controls ================= */
+$$('[data-ava]').forEach((el) => (el.innerHTML = avatar(el.dataset.ava)));
+const seg = $('#who'), knob = $('.k', seg);
+const placeKnob = () => { const b = $(`button[data-b=${bot}]`, seg); knob.style.width = b.offsetWidth + 'px'; knob.style.transform = `translateX(${b.offsetLeft - 4}px)`; knob.style.background = `var(--${bot})`; $$('button', seg).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+const pickBot = (b) => { if (b === bot) return; bot = b; save(); render(); };
+$$('button', seg).forEach((b) => (b.onclick = () => pickBot(b.dataset.b)));
+
+const days = $('#days');
+let dk = null;
+function buildDays() {
+  const w = WEEKS[weekOf(day)] || [0, -1], key = w.join('-') + ':' + N;
+  if (days.dataset.k === key) return;
+  days.dataset.k = key;
+  const idx = []; for (let i = w[0]; i <= w[1]; i++) idx.push(i);
+  days.innerHTML = `<i class="k" aria-hidden="true"></i><button aria-label="Earlier day" data-s="-1"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`
+    + idx.map((i) => `<button class="d" data-i="${i}">${dayLab(i).lab}<i>${dayLab(i).d.split(' ')[1] || ''}</i></button>`).join('')
+    + `<button aria-label="Later day" data-s="1"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>`;
+  dk = $('.k', days);
+  $$('button', days).forEach((b) => (b.onclick = () => setDay(b.dataset.s ? day + +b.dataset.s : +b.dataset.i)));
+}
+const placeDay = () => { const b = $(`.d[data-i="${day}"]`, days); if (!b || !dk) return; dk.style.width = b.offsetWidth + 'px'; dk.style.transform = `translateX(${b.offsetLeft - 4}px)`; };
+const setDay = (n) => { if (n < 0 || n > N - 1 || n === day) return; day = n; step = 0; tab = 'day'; render(); };
+
+const cm = $('#cmode'), cmk = $('.k', cm);
+const placeCm = () => { const b = $(`button[data-m=${cmode}]`, cm); cmk.style.width = b.offsetWidth + 'px'; cmk.style.transform = `translateX(${b.offsetLeft - 3}px)`; $$('button', cm).forEach((x) => x.setAttribute('aria-pressed', String(x === b))); };
+$$('button', cm).forEach((b) => (b.onclick = () => { cmode = b.dataset.m; save(); placeCm(); chart(true); }));
+$$('#rng button').forEach((b) => (b.onclick = () => { rng = b.dataset.r; save(); render(); }));
+
+/* ================= expand either side ================= */
+const XI = {
+  open: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 2.5h4v4M13.5 2.5 9 7M6.5 13.5h-4v-4M2.5 13.5 7 9"/></svg>',
+  close: '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13.5 6.5h-4v-4M9.5 6.5 14 2M2.5 9.5h4v4M6.5 9.5 2 14"/></svg>',
+  l: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  r: '<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+};
+const mainEl = $('.main');
+const setXp = (v) => { xp = v; mainEl.classList.toggle('xl', v === 'l'); mainEl.classList.toggle('xr', v === 'r'); render(); };
+$('#xL').onclick = () => setXp(xp === 'l' ? '' : 'l');
+$('#xR').onclick = () => setXp(xp === 'r' ? '' : 'r');
+$('#railL').onclick = $('#railR').onclick = () => setXp('');
+
+/* ================= standings tiles ================= */
+function tiles() {
+  const el = $('#tiles'), wl = dayLab(day), r = rankOf(day);
+  const tile = (k) => `<${k === 'spx' ? 'div' : 'button'} class="tile ${k}" ${k !== 'spx' ? `data-b="${k}"` : ''}><span class="av" id="av-${k}"></span><span class="nm"><span>${SHORT[k] === 'Mr. Market' ? 'Mr. Market' : 'The ' + SHORT[k]}</span><span class="rank" id="rk-${k}"></span></span><span class="vl"><span class="odo" id="o-${k}"></span></span><span class="sub" id="g-${k}"></span></${k === 'spx' ? 'div' : 'button'}>`;
+  if (!el.dataset.built) {
+    el.dataset.built = 1;
+    el.innerHTML = tile('hare') + tile('tort') + tile('spx');
+    $$('button.tile', el).forEach((x) => (x.onclick = () => pickBot(x.dataset.b)));
+  }
+  $$('.tile', el).forEach((x) => x.classList.toggle('on', x.dataset.b === bot));
+  if (!N) {
+    ['hare', 'tort', 'spx'].forEach((k) => { $(`#av-${k}`).innerHTML = avatar(k); $(`#rk-${k}`).style.display = 'none'; $(`#g-${k}`).textContent = 'The race hasn’t started yet'; });
+    odo($('#o-hare'), usd(BASE.hare)); odo($('#o-tort'), usd(BASE.tort)); odo($('#o-spx'), pc(0, 2));
+    return;
+  }
+  const hp = HARE_PNL[day], td = DCH.tort[day], sd = DCH.spx[day], ahead = TORT[day] - SPX[day];
+  const mood = { hare: hp >= 0 ? 'happy' : 'sad', tort: td >= sd ? 'happy' : 'sad', spx: sd >= 0 ? 'happy' : 'sad' };
+  ['hare', 'tort', 'spx'].forEach((k) => { $(`#av-${k}`).innerHTML = avatar(k, mood[k]); const rk = $(`#rk-${k}`); rk.style.display = ''; rk.textContent = ORD[r[k]]; rk.className = 'rank' + (r[k] === 0 ? ' r1' : ''); });
+  odo($('#o-hare'), usd(ACCT.hare[day]));
+  odo($('#o-tort'), usd(ACCT.tort[day]));
+  odo($('#o-spx'), pc(SPX[day], 2));
+  $('#g-hare').innerHTML = `<b class="${hp >= 0 ? 'up' : 'down'}">${sgn(hp)}</b> ${wl.lab} · <span class="check${VOL.hare[day] < 5000 ? ' no' : ''}" aria-hidden="true">${VOL.hare[day] < 5000 ? '×' : '✓'}</span>traded ${usd(VOL.hare[day] || 0)}`;
+  $('#g-tort').innerHTML = `<b class="${td >= 0 ? 'up' : 'down'}">${pc(td)}</b> ${wl.lab} · <span class="check${ahead < 0 ? ' no' : ''}" aria-hidden="true">${ahead < 0 ? '×' : '✓'}</span>${ahead >= 0 ? 'ahead' : 'behind'} ${Math.abs(ahead).toFixed(1)} pts`;
+  $('#g-spx').innerHTML = `<b class="${sd >= 0 ? 'up' : 'down'}">${pc(sd)}</b> ${wl.lab} · the pace to beat`;
+}
+
+/* ================= the chart ================= */
+const niceTicks = (lo, hi, n = 4) => {
+  const raw = (hi - lo) / n || 1, mag = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
+  const out = []; for (let v = Math.floor(lo / st) * st; v <= Math.ceil(hi / st) * st + 1e-9; v += st) out.push(+v.toFixed(6)); return out;
+};
+let VOL = { hare: [8200, 12500, 18000, 6400, 14800, 21000, 9900, 7300, 5600, 15400, 12000, 16500, 35000], tort: [49800, 0, 2600, 3900, 7400, 0, 3600, 0, 0, 0, 2024, 6830, 0] };
+let ACCT = { hare: HARE_CUM.map((v) => 50000 + v), tort: TORT.map((v) => 50000 * (1 + v / 100)), spx: SPX.map((v) => 50000 * (1 + v / 100)) };
+let OHLC = {};
+['hare', 'tort'].forEach((k, n) => {
+  let sd = 11 + n * 18; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
+  OHLC[k] = ACCT[k].map((c, i) => { const o = i ? ACCT[k][i - 1] : 50000, sp = Math.max(Math.abs(c - o), 140); return { o, c, h: Math.max(o, c) + sp * (0.12 + r() * 0.45), l: Math.min(o, c) - sp * (0.12 + r() * 0.45) }; });
+});
+let hoverI = -1, lastDrawn = '';
+function quote(i) {
+  const v = ACCT[bot][i], d = v - BASE[bot];
+  $('#qpx').textContent = usd(v);
+  $('#qchg').innerHTML = `<b class="${d >= 0 ? 'up' : 'down'}">${sgn(d)} (${pc((d / BASE[bot]) * 100, 2)})</b><span>${i === N - 1 ? 'since ' + DL[0].slice(4) : DL[0].slice(4) + ' to ' + DL[i]}</span>`;
+}
+function legend(i, hov) {
+  const cls = (v) => (v >= 0 ? 'up' : 'down'), dc = (k) => (k === 'hare' ? HARE_PNL[i] : DCH[k][i]);
+  let h = `<span class="d">${DL[i]}</span>`;
+  if (cmode === 'line') h += ['hare', 'tort', 'spx'].map((k) => `<span class="${k}"><i></i>${SHORT[k]} <b>${pc(CUM[k][i])}</b> <em class="${cls(dc(k))}">${k === 'hare' ? sgn(dc(k)) : pc(dc(k))}</em></span>`).join('');
+  else { const c = OHLC[bot][i]; h += `<span>O <b>${usd(c.o)}</b></span><span>H <b>${usd(c.h)}</b></span><span>L <b>${usd(c.l)}</b></span><span>C <b>${usd(c.c)}</b> <em class="${cls(c.c - c.o)}">${sgn(c.c - c.o)}</em></span><span>Traded <b>${usd(VOL[bot][i])}</b></span><span class="spx"><i></i>Mr. Market pace <b>${usd(ACCT.spx[i])}</b></span>`; }
+  if (hov && hasNote(i) && i !== day) h += '<span class="hint">Click to read this day</span>';
+  $('#lgd').innerHTML = h;
+}
+function chart(force) {
+  const wrap = $('#plot'), svg = $('#chart'), W = wrap.clientWidth, H = wrap.clientHeight;
+  if (!W || !H) return;
+  if (!N) {
+    svg.innerHTML = `<text class="ax" x="${W / 2}" y="${H / 2}" text-anchor="middle" style="font-size:14px">The chart starts with the first trading day${META.start ? ', ' + new Date(META.start + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : ''}.</text>`;
+    $('#lgd').innerHTML = ''; $('#qpx').textContent = usd(BASE[bot]); $('#qchg').innerHTML = '<span>The race hasn’t started yet</span>';
+    const qw = $('#qwho'); qw.dataset.b = bot; qw.innerHTML = `${avatar(bot, 'neutral')}<span>${NAME[bot]} · account value</span>`;
+    return;
+  }
+  const key = cmode + bot + rng, anim = !RM && (force || key !== lastDrawn); lastDrawn = key; hoverI = -1;
+  const line = cmode === 'line', i0 = rng === 'all' ? 0 : Math.min((rng === '1w' ? WEEKS.at(-1) : WEEKS.at(-2) || WEEKS.at(-1))[0], WEEKS[weekOf(day)][0]), ids = Array.from({ length: N - i0 }, (_, j) => j + i0), n = ids.length, last = N - 1;
+  legend(day, false); const L = 6, R = 74, T = Math.max(34, $('#lgd').offsetHeight + 12), B = 24, volH = line ? 0 : Math.max(44, (H - T - B) * 0.2), gv = line ? 0 : 14;
+  const iw = W - L - R, ih = H - T - B - volH - gv, step = iw / n, X = (i) => L + step * (i - i0 + 0.5), y0 = T + ih, vb = T + ih + gv + volH;
+  const base = line ? 0 : BASE[bot];
+  const vals = line ? ids.flatMap((i) => [HARE[i], TORT[i], SPX[i]]) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]);
+  if (i0 === 0) vals.push(base);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad * 1.8;
+  const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * ih, inv = (y) => lo + (1 - (y - T) / ih) * (hi - lo);
+  const fmt = (v) => (line ? (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(Math.abs(v) >= 10 ? 0 : 1) + '%' : '$' + Math.round(v).toLocaleString('en-US'));
+  const ticks = niceTicks(lo, hi, 5).filter((v) => v >= lo && v <= hi);
+  const pill = (x, y, w, fill, txt, tc = '#fff', mid = false) => `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><rect y="-10" width="${w}" height="20" rx="6" fill="${fill}"/><text class="pv" x="${mid ? w / 2 : 7}" y="4" fill="${tc}" text-anchor="${mid ? 'middle' : 'start'}">${txt}</text></g>`;
+  let s = `<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${COL[bot]}" stop-opacity=".24"/><stop offset="1" stop-color="${COL[bot]}" stop-opacity="0"/></linearGradient></defs>`;
+  if (ids.includes(day)) s += `<rect x="${X(day) - step / 2}" y="${T}" width="${step}" height="${vb - T}" fill="${COL[bot]}" fill-opacity=".07"/>`;
+  ticks.forEach((v) => { s += `<line x1="${L}" x2="${L + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e9e6f2" stroke-dasharray="3 4"/><text class="ax" x="${L + iw + 10}" y="${Y(v) + 4}">${fmt(v)}</text>`; });
+  s += `<line x1="${L + iw}" x2="${L + iw}" y1="${T}" y2="${vb}" stroke="#e3dff0"/>`;
+  WEEKS.slice(1).map((w) => w[0]).forEach((b) => { if (b > i0) { const x = L + step * (b - i0); s += `<line x1="${x}" x2="${x}" y1="${T}" y2="${vb}" stroke="#ece9f5"/>`; } });
+  if (base >= lo && base <= hi) s += `<line x1="${L}" x2="${L + iw}" y1="${Y(base)}" y2="${Y(base)}" stroke="#9c96b8" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="1.8"/><text class="ax" x="${L + iw - 6}" y="${Y(base) - 7}" text-anchor="end">${line ? 'start, ' + DL[0].slice(4) : 'start: ' + usd(BASE[bot])}</text>`;
+  ids.forEach((i, j) => { if (step < 30 && (i - i0) % 2 && i !== day) return; const big = step >= 46 && (j === 0 || WEEKS.some((w) => w[0] === i)); s += `<text class="${i === day ? 'axb' : 'ax'}" x="${X(i)}" y="${H - 6}" text-anchor="middle">${big ? DL[i].slice(4) : DL[i].slice(-2)}</text>`; });
+  const ends = [];
+  let heads;
+  if (line) {
+    const order = ['spx', 'tort', 'hare'].filter((k) => k !== bot).concat(bot);
+    const path = (k) => ids.map((i, j) => (j ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(CUM[k][i]).toFixed(1)).join('');
+    s += `<path d="${path(bot)}L${X(last).toFixed(1)} ${y0}L${X(i0).toFixed(1)} ${y0}Z" fill="url(#ga)" class="${anim ? 'fade' : ''}"/>`;
+    order.forEach((k) => { const sel = k === bot; s += `<path d="${path(k)}" pathLength="1" class="ln ${anim ? 'draw' : ''}" stroke="${COL[k]}" stroke-width="${sel ? 2.8 : 1.8}" stroke-opacity="${sel ? 1 : 0.8}"/>`; });
+    if (day !== last) order.forEach((k) => { s += `<circle cx="${X(day)}" cy="${Y(CUM[k][day])}" r="${k === bot ? 5 : 3.5}" fill="${COL[k]}" stroke="#fff" stroke-width="2"/>`; });
+    order.forEach((k) => ends.push({ k, y: Y(CUM[k][last]), txt: pc(CUM[k][last]) }));
+    heads = order.map((k) => ({ k, x: X(last), y: Y(CUM[k][last]) }));
+  } else {
+    const O = OHLC[bot], cw = Math.max(3, Math.min(20, step * 0.55)), vmax = Math.max(5000, ...ids.map((i) => VOL[bot][i]));
+    s += `<path d="${ids.map((i, j) => (j ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(ACCT.spx[i]).toFixed(1)).join('')}" class="ln ${anim ? 'fade' : ''}" stroke="${COL.spx}" stroke-width="2" stroke-dasharray="5 5"/>`;
+    ids.forEach((i, j) => {
+      const c = O[i], up = c.c >= c.o, col = up ? '#14a85c' : '#e2484e', ya = Y(Math.max(c.o, c.c)), yb = Y(Math.min(c.o, c.c)), dl = anim ? `style="animation-delay:${j * 40}ms"` : '';
+      s += `<g class="${anim ? 'cdl' : ''}" ${dl}><line x1="${X(i)}" x2="${X(i)}" y1="${Y(c.h)}" y2="${Y(c.l)}" stroke="${col}" stroke-width="1.5"/><rect x="${X(i) - cw / 2}" y="${ya}" width="${cw}" height="${Math.max(2, yb - ya)}" rx="2" fill="${col}"/></g>`;
+      const vh = (VOL[bot][i] / vmax) * (volH - 8);
+      if (vh > 0) s += `<rect class="${anim ? 'vol' : ''}" ${dl} x="${X(i) - cw / 2}" y="${vb - vh}" width="${cw}" height="${vh}" rx="2" fill="${col}" fill-opacity="${i === day ? 0.6 : 0.3}"/>`;
+    });
+    s += `<line x1="${L}" x2="${L + iw}" y1="${vb}" y2="${vb}" stroke="#e3dff0"/><text class="ax" x="${L + 4}" y="${y0 + gv + 12}">Traded each day</text>`;
+    if (bot === 'hare') { const y = vb - (5000 / vmax) * (volH - 8); s += `<line x1="${L}" x2="${L + iw}" y1="${y}" y2="${y}" stroke="${COL.hare}" stroke-opacity=".6" stroke-dasharray="3 3"/><text class="ax" x="${L + iw + 10}" y="${y + 4}" style="fill:${COL.hare}">$5k min</text>`; }
+    ends.push({ k: 'spx', y: Y(ACCT.spx[last]), txt: usd(ACCT.spx[last]) }, { k: bot, y: Y(O[last].c), txt: usd(O[last].c) });
+    const hy = Y(O[last].h) - 22;
+    heads = [{ k: bot, x: X(last), y: hy < T + 6 ? Y(O[last].l) + 22 : hy, solo: true }];
+  }
+  // value tags on the price axis, nudged apart so they never overlap
+  const ps = ends.map((e) => ({ ...e, py: Math.max(T + 10, Math.min(y0 - 10, e.y)) })).sort((a, b) => a.py - b.py);
+  for (let j = 1; j < ps.length; j++) if (ps[j].py - ps[j - 1].py < 22) ps[j].py = ps[j - 1].py + 22;
+  ps.forEach((e) => { s += `<line x1="${X(last)}" x2="${L + iw}" y1="${e.y}" y2="${e.y}" stroke="${COL[e.k]}" stroke-opacity=".5" stroke-dasharray="2 3"/>` + pill(L + iw + 3, e.py, R - 6, COL[e.k], e.txt, e.k === 'spx' ? '#3a2600' : '#fff'); });
+  // the racers ride the head of their line
+  const hs = heads.map((h) => ({ ...h, ay: h.y })).sort((a, b) => a.ay - b.ay);
+  for (let j = 1; j < hs.length; j++) if (hs[j].ay - hs[j - 1].ay < 30) hs[j].ay = hs[j - 1].ay + 30;
+  hs.sort((a, b) => (a.k === bot) - (b.k === bot)).forEach(({ k, x, y, ay, solo }) => {
+    let g = '';
+    if (!solo && Math.abs(ay - y) > 2) g += `<line x1="${x}" x2="${x}" y1="${y}" y2="${ay}" stroke="${COL[k]}" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3.5" fill="${COL[k]}" stroke="#fff" stroke-width="1.5"/>`;
+    if (k === bot) g += `<circle class="pulse" cx="${x}" cy="${ay}" r="14" fill="${COL[k]}" fill-opacity=".35"/>`;
+    g += `<circle cx="${x}" cy="${ay}" r="14" fill="#fff" stroke="${COL[k]}" stroke-width="2"/>` + avatar(k, k === 'spx' ? 'neutral' : 'happy').replace('<svg class="ava"', `<svg class="ava" x="${x - 12}" y="${ay - 13}" width="24" height="24"`);
+    s += `<g class="${anim ? 'head' : ''}">${g}</g>`;
+  });
+  s += `<g id="xh" opacity="0" pointer-events="none"><line id="xv" x1="0" x2="0" y1="${T}" y2="${vb}" stroke="#17152a" stroke-opacity=".45" stroke-dasharray="3 3"/><line id="xhl" x1="${L}" x2="${L + iw}" y1="0" y2="0" stroke="#17152a" stroke-opacity=".45" stroke-dasharray="3 3"/><g id="xyp">${pill(L + iw + 3, 0, R - 6, '#17152a', '')}</g><g id="xxp">${pill(0, H - 10, 86, '#17152a', '', '#fff', true)}</g>${line ? ['hare', 'tort', 'spx'].map((k) => `<circle class="hd" data-k="${k}" r="4.5" fill="${COL[k]}" stroke="#fff" stroke-width="2"/>`).join('') : ''}</g>`;
+  s += `<rect id="hit" x="${L}" y="${T}" width="${iw}" height="${vb - T}" fill="transparent"/>`;
+  svg.innerHTML = s;
+  svg.setAttribute('aria-label', line ? `Race chart: Tortoise ${pc(TORT[last])}, Hare ${pc(HARE[last])}, Mr. Market ${pc(SPX[last])} since December 14` : `Candlestick chart of ${NAME[bot]}'s account value, now ${usd(ACCT[bot][last])}`);
+  const qw = $('#qwho'); if (qw.dataset.b !== bot) { qw.dataset.b = bot; qw.innerHTML = `${avatar(bot, 'neutral')}<span>${NAME[bot]} · account value</span>`; }
+  quote(day); legend(day, false);
+  const xh = $('#xh', svg), xv = $('#xv', svg), xhl = $('#xhl', svg), xyp = $('#xyp', svg), xxp = $('#xxp', svg), hit = $('#hit', svg);
+  const move = (e) => {
+    const b = svg.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top, i = ids[Math.max(0, Math.min(n - 1, Math.floor((mx - L) / step)))];
+    xh.setAttribute('opacity', 1); xv.setAttribute('x1', X(i)); xv.setAttribute('x2', X(i));
+    const inMain = my <= y0; xhl.style.display = xyp.style.display = inMain ? '' : 'none';
+    if (inMain) { xhl.setAttribute('y1', my); xhl.setAttribute('y2', my); xyp.setAttribute('transform', `translate(0 ${my.toFixed(1)})`); $('text', xyp).textContent = line ? pc(inv(my), 2) : usd(inv(my)); }
+    xxp.setAttribute('transform', `translate(${Math.max(L, Math.min(L + iw - 86, X(i) - 43)).toFixed(1)} 0)`); $('text', xxp).textContent = DL[i];
+    $$('.hd', svg).forEach((c) => { c.setAttribute('cx', X(i)); c.setAttribute('cy', Y(CUM[c.dataset.k][i])); });
+    if (i !== hoverI) { hoverI = i; legend(i, true); quote(i); }
+  };
+  hit.addEventListener('pointermove', move);
+  hit.addEventListener('pointerdown', move);
+  hit.addEventListener('pointerleave', () => { hoverI = -1; xh.setAttribute('opacity', 0); legend(day, false); quote(day); });
+  hit.addEventListener('click', () => { if (hoverI >= 0 && hasNote(hoverI)) setDay(hoverI); });
+}
+new ResizeObserver(() => chart()).observe($('#plot'));
+
+/* ================= right panel ================= */
+const tabs = $('#tabs'), ul = $('.ul', tabs);
+const placeUl = () => { const b = $(`button[data-v=${tab}]`, tabs); ul.style.width = b.offsetWidth + 'px'; ul.style.transform = `translateX(${b.offsetLeft}px)`; ul.style.background = `var(--${bot})`; $$('button', tabs).forEach((x) => x.setAttribute('aria-selected', String(x === b))); };
+$$('button', tabs).forEach((b) => (b.onclick = () => { tab = b.dataset.v; save(); render(); }));
+
+const chev = '<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>';
+const arrow = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 7h10M8 3l4 4-4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const NEWS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2"/><path d="M8 9h5M8 13h5"/></svg>';
+const STEPS = [['Research', 'before the open'], ['Plan', 'before the open'], ['Moves', 'during the day'], ['Reflection', 'after the close']];
+let typed = '', lastStep = 0;
+
+const NONE = (t) => `<p class="empty">${t}</p>`;
+function stepBody(n, d) {
+  if (n === 0 && !d.research.length && !d.concl) return `<h3>What it read this morning</h3>${NONE('Nothing written yet: the morning run fills this in before the open.')}`;
+  if (n === 1 && !d.plan && !d.todo.length) return `<h3>Its plan for the day</h3>${NONE('No plan written yet: it comes with the morning run.')}`;
+  if (n === 2 && !d.moves.length) return `<h3>What it did, and why</h3>${NONE('No moves yet today.')}`;
+  if (n === 3 && !d.good && !d.bad && !d.lesson && !d.next) return `<h3>Looking back at the day</h3>${NONE('The evening review writes this after the close.')}`;
+  if (n === 0) return `<h3>What it read this morning</h3>
+    <ul class="facts">${d.research.map(([f, s]) => `<li><span class="ic">${NEWS}</span><div>${esc(f)}<small>${esc(s)}</small></div></li>`).join('')}</ul>
+    ${d.concl ? `<p class="so">So: ${rich(d.concl)}</p>` : ''}`;
+  if (n === 1) return `<h3>Its plan for the day</h3><p class="lead">${rich(d.plan)}</p>
+    <ul class="todo">${d.todo.map((t, i) => `<li style="animation-delay:${i * 70}ms">${esc(t)}</li>`).join('')}</ul>
+    ${d.own ? `<details class="own"><summary>${chev}Read the bot’s own notes</summary><div>${esc(d.own)}</div></details>` : ''}`;
+  if (n === 2) return `<h3>What it did, and why</h3><ol class="moves">${d.moves.map(([t, k, a, why], i) => `<li class="${k !== 'none' ? 'tr' : ''}" style="animation-delay:${i * 70}ms"><time>${esc(t)}</time><span class="dot" aria-hidden="true"></span><div><span class="pillx ${k}">${k === 'buy' ? '↗' : k === 'sell' ? '↘' : '·'} ${esc(a)}</span><p>${esc(why)}</p></div></li>`).join('')}</ol>`;
+  return `<h3>Looking back at the day</h3>
+    <div class="grid2"><div class="box good"><h4>What went right</h4><p>${esc(d.good)}</p></div><div class="box bad"><h4>What went wrong</h4><p>${esc(d.bad)}</p></div>
+    <div class="box lesson"><h4>Lesson it wrote down</h4><p>${esc(d.lesson)}</p></div><div class="box"><h4>For tomorrow</h4><p>${esc(d.next)}</p></div></div>
+    ${d.own ? `<details class="own"><summary>${chev}Read the bot’s own notes</summary><div>${esc(d.own)}</div></details>` : ''}`;
+}
+const EMPTY = { sum: 'No notes for this day.', research: [], concl: '', plan: '', todo: [], moves: [], good: '', bad: '', lesson: '', next: '', own: '' };
+function viewDay() {
+  if (!N) return `<div class="${bot}"><div class="say"><span class="me">${avatar(bot)}</span><div class="bubble"><p>The race hasn’t started yet. The first notes appear here with the Tortoise’s 8:30am plan${META.start ? ' on ' + new Date(META.start + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : ''}.</p></div></div></div>`;
+  const d = DAY[bot][day] || EMPTY, wl = dayLab(day);
+  const v = bot === 'hare' ? HARE_PNL[day] : DCH.tort[day];
+  const mood = bot === 'hare' ? (v >= 0 ? 'happy' : 'sad') : (v >= DCH.spx[day] ? 'happy' : 'sad');
+  const say = `<div class="say"><span class="me">${avatar(bot, mood)}</span><div class="bubble"><span class="big ${v >= 0 ? 'up' : 'down'}">${bot === 'hare' ? sgn(v) : pc(v)}</span><p aria-label="${esc(wl.lab + ' ' + wl.d + '. ' + d.sum)}"><b>${wl.lab} ${wl.d}.</b> <span id="type" aria-hidden="true"></span><i class="caret" aria-hidden="true"></i></p></div></div>`;
+  if (xp === 'r') return `<div class="${bot}">${say}<div class="whole">${STEPS.map(([nm, sb], n) => `<section class="wsec"><span class="wn"><i>${n + 1}</i>${nm}<small>${sb}</small></span>${stepBody(n, d)}</section>`).join('')}</div></div>`;
+  const nextLab = step < 3 ? 'Next: ' + STEPS[step + 1][0] : day < N - 1 ? 'Next day' : 'See the weekly retros';
+  const from = (lastStep + 1) * 25; lastStep = step;
+  return `<div class="${bot}">${say}
+    <div class="steps" role="group" aria-label="Parts of the day">${STEPS.map(([n, s], i) => `<button data-st="${i}" aria-current="${i === step}" class="${i < step ? 'done' : ''}"><b><i>${i < step ? '✓' : i + 1}</i>${n}</b><small>${s}</small></button>`).join('')}</div>
+    <div class="prog"><i style="width:${(step + 1) * 25}%;--from:${from}%"></i></div>
+    <div class="stepbody">${d.raw ? '<p class="rawnote">From its journal: it didn’t write a plain-English note for this day.</p>' : ''}${stepBody(step, d)}</div>
+    <div class="nav2"><button class="btn" data-go="-1" ${step === 0 ? 'disabled' : ''}>Back</button><button class="btn pri" data-go="1">${nextLab} ${arrow}</button></div></div>`;
+}
+function typeSum() {
+  const el = $('#type'); if (!el) return;
+  const txt = (DAY[bot][day] || EMPTY).sum || '', key = bot + day + txt.length;
+  if (RM || typed === key) { el.textContent = txt; return; }
+  typed = key; let i = 0; el.textContent = '';
+  const tick = () => { if (!el.isConnected) return; i = Math.min(txt.length, i + 2); el.textContent = txt.slice(0, i); if (i < txt.length) setTimeout(tick, 14); };
+  tick();
+}
+
+const spark = (seed, pl, short, open) => {
+  if (seed && typeof seed === 'object') return realSpark(seed);
+  if (typeof seed !== 'number') return '';
+  let s = seed * 9973 + 7; const r = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+  const n = 44, W = 600, H = 70, a = 12, z = 32, ys = []; let y = 0;
+  const dir = (pl >= 0 ? 1 : -1) * (short ? -1 : 1);
+  for (let i = 0; i < n; i++) { y += (r() - 0.5) * 1.5 + (i > a && i <= z ? 0.35 * dir : 0); ys.push(y); }
+  const mn = Math.min(...ys), mx = Math.max(...ys), Y = (v) => 8 + (1 - (v - mn) / (mx - mn || 1)) * (H - 16), X = (i) => (i / (n - 1)) * W;
+  const d = ys.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''), end = open ? n - 1 : z;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect x="${X(a)}" y="0" width="${X(end) - X(a)}" height="${H}" fill="color-mix(in srgb,var(--c) 10%,transparent)"/><path d="${d}" fill="none" stroke="var(--c)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="${X(a)}" cy="${Y(ys[a])}" r="4" fill="var(--up)"/>${open ? '' : `<circle cx="${X(z)}" cy="${Y(ys[z])}" r="4" fill="var(--down)"/>`}</svg>`;
+};
+function realSpark({ p, a, b }) {
+  const W = 600, H = 70, n = p.length, mn = Math.min(...p), mx = Math.max(...p), Y = (v) => 8 + (1 - (v - mn) / (mx - mn || 1)) * (H - 16), X = (i) => (i / (n - 1 || 1)) * W;
+  const d = p.map((v, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join(''), end = b == null ? n - 1 : b;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><rect x="${X(a)}" y="0" width="${Math.max(2, X(end) - X(a))}" height="${H}" fill="color-mix(in srgb,var(--c) 10%,transparent)"/><path d="${d}" fill="none" stroke="var(--c)" stroke-width="2.2" vector-effect="non-scaling-stroke"/><circle cx="${X(a)}" cy="${Y(p[a])}" r="4" fill="var(--up)"/>${b == null ? '' : `<circle cx="${X(b)}" cy="${Y(p[b])}" r="4" fill="var(--down)"/>`}</svg>`;
+}
+function viewTrades() {
+  const list = TRADES[bot].filter((t) => tf === 'all' || (tf === 'win' ? t[4] > 0 : t[4] < 0));
+  let last = '';
+  const rows = list.map(([d, tk, co, side, pl, p, why1, why2, held, seed, open], i) => {
+    const lab = d !== last ? `<div class="daylab">${d}</div>` : ''; last = d;
+    const inLab = side === 'Bet it falls' ? 'Why bet' : side === 'Sold' ? 'Bought' : 'Why buy', outLab = open ? 'Now' : side === 'Sold' ? 'Why sell' : 'Why exit';
+    return `${lab}<div class="t" data-pl="${pl}" style="animation:in .45s var(--ease) ${i * 50}ms both"><button aria-expanded="false"><span class="badge">${esc(tk)}</span><span class="what"><b>${esc(side)} ${esc(co)}</b><span>${open ? 'still holding' : 'held ' + esc(held)}</span></span><span class="res ${pl > 0 ? 'up' : pl < 0 ? 'down' : 'mut'}">${pl ? sgn(pl) : '—'}<small>${p ? pc(p) + (open ? ' so far' : '') : 'just bought'}</small></span></button>
+      <div class="more"><div><div class="in">${spark(seed, pl, side === 'Bet it falls', open)}<div class="why"><div><b>${inLab}</b><span>${esc(why1)}</span></div><div><b>${outLab}</b><span>${esc(why2)}</span></div></div></div></div></div></div>`;
+  }).join('');
+  return `<div class="${bot}" style="display:grid;gap:12px">
+    <div class="filt">${[['all', 'All'], ['win', 'Made money'], ['loss', 'Lost money']].map(([k, n]) => `<button class="chip" data-tf="${k}" aria-pressed="${tf === k}">${n}</button>`).join('')}</div>
+    <p class="mut" style="font-size:15px">Tap a trade to see why it bought and why it sold. The shaded part of the chart is when it owned the stock.</p>
+    <div class="trl">${rows || `<p class="empty">${TRADES[bot].length ? 'None in this filter.' : 'No trades yet.'}</p>`}</div></div>`;
+}
+
+function viewRetro() {
+  const R = RETROS[bot], wi = Math.min(wk, R.length - 1), r = R[wi] || { w: '', wait: 'The first retro comes on the first Saturday.' };
+  const body = r.wait ? `<div class="wait">${avatar(bot, 'neutral')}<p>${esc(r.wait)}</p></div>` : `
+    <div class="score3"><div><small>Result</small><b class="up">${esc(r.res)}</b></div><div><small>${bot === 'hare' ? 'Met the $5,000 minimum' : 'Same week'}</small><b>${esc(r.used)}</b></div><div><small>${bot === 'hare' ? 'Days that made money' : 'Against the market'}</small><b>${esc(r.hit)}</b></div></div>
+    <p class="lead">${esc(r.plain)}</p>
+    <div class="grid2"><div class="box good"><h4>What worked</h4><p>${esc(r.worked)}</p></div><div class="box bad"><h4>What didn’t</h4><p>${esc(r.didnt)}</p></div></div>
+    <div><h3 style="font-size:17px;margin-bottom:10px">What it changed</h3><ul class="chg">${r.chg.map(([k, t]) => `<li><span class="${k}">${{ keep: 'Keep', drop: 'Drop', new: 'Try', rule: 'New rule' }[k]}</span><p>${esc(t)}</p></li>`).join('')}</ul></div>
+    <div class="box lesson"><h4>Plan for next week</h4><p>${esc(r.next)}</p></div>
+    <div class="ref"><span class="av">${REF}</span><h4>The referee’s take: a third AI compares both bots every Saturday</h4><p>${esc(r.ref)}</p></div>`;
+  return `<div class="retro ${bot}"><p class="mut" style="font-size:15px">Every Saturday each bot looks back at its whole week and decides what to keep, drop or try next.</p>
+    <div class="filt">${R.map((x, i) => `<button class="chip" data-wk="${i}" aria-pressed="${i === wi}">${esc(x.w)}</button>`).join('')}</div>${body}</div>`;
+}
+
+function viewIdeas() {
+  const ST = { testing: 'Testing', works: 'Works: kept', dropped: 'Being dropped', idea: 'Just an idea' };
+  return `<div class="${bot}" style="display:grid;gap:12px"><p class="mut" style="font-size:15px">Each trade counts as evidence for an idea. Green dots made money, red lost. An idea is kept or dropped only after enough tries.</p>
+    <div class="ideas">${IDEAS[bot].map(([s, n, d, ev, j]) => `<article class="idea"><span class="st ${s}">${ST[s]}</span><h4>${esc(n)}</h4><p>${esc(d)}</p><div class="pips" aria-label="${[...ev].filter((x) => x === 'w').length} wins, ${[...ev].filter((x) => x === 'l').length} losses">${[...ev].map((x, i) => `<i class="${x}" style="animation-delay:${200 + i * 50}ms"></i>`).join('') || '<small>No tries yet</small>'}</div><small>${esc(j)}</small></article>`).join('')}</div></div>`;
+}
+
+function viewHow() {
+  const nodes = [['Research', 'reads the news'], ['Plan', 'picks what to try'], ['Trade', 'buys and sells'], ['Reflect', 'grades its day'], ['Retro', 'every Saturday']];
+  const cx = (i) => 64 + i * 128;
+  return `<div class="how ${bot}"><p class="lead">Nobody tells the bots what to buy. Each one gets a goal and $50,000 of pretend money, then repeats this loop on its own.</p>
+    <svg class="loop" viewBox="0 0 640 170" role="img" aria-label="The loop: research, plan, trade, reflect, and a weekly retro on Saturdays">
+      <path id="lp" d="M64 70 H576 C620 70 620 150 576 150 H64 C20 150 20 70 64 70" fill="none" stroke="var(--soft2)" stroke-width="4" stroke-dasharray="2 8" stroke-linecap="round"/>
+      ${RM ? '' : '<g><animateMotion dur="8s" repeatCount="indefinite"><mpath href="#lp"/></animateMotion><circle r="10" fill="var(--c)" opacity=".18"/><circle r="5" fill="var(--c)"/></g>'}
+      ${nodes.map(([n, s], i) => `<g><circle cx="${cx(i)}" cy="70" r="20" fill="#fff" stroke="var(--c)" stroke-width="3"/><text x="${cx(i)}" y="75" text-anchor="middle" font-family="IBM Plex Mono" font-size="14" font-weight="600" fill="var(--c)">${i + 1}</text><text x="${cx(i)}" y="32" text-anchor="middle" font-size="15" font-weight="600" fill="var(--ink)">${n}</text><text x="${cx(i)}" y="116" text-anchor="middle" font-size="13" fill="var(--ink2)">${s}</text></g>`).join('')}
+    </svg>
+    <div class="cast">
+      <div class="hare"><span class="av">${avatar('hare', 'happy')}</span><h4>The Hare</h4><p>Trades at least $5,000 every day, buying and selling the same day. Owns nothing overnight.</p><ul><li><b>8:45am</b>Research, plan</li><li><b>10:00</b>Check-in</li><li><b>12:30pm</b>Check-in</li><li><b>3:30pm</b>Sells everything</li><li><b>6:30pm</b>Reflection</li></ul></div>
+      <div class="tort"><span class="av">${avatar('tort', 'happy')}</span><h4>The Tortoise</h4><p>Keeps all its money invested and tries to beat the market every calendar month.</p><ul><li><b>8:30am</b>Research, plan</li><li><b>3:40pm</b>Check-in</li><li><b>7:10pm</b>Reflection</li></ul></div>
+      <div class="spx"><span class="av">${avatar('spx')}</span><h4>Mr. Market</h4><p>The S&amp;P 500: 500 of America’s biggest companies in one basket. Not a bot, just the score you’d get by buying everything and waiting.</p></div>
+    </div>
+    <p class="fine">Both bots write a weekly retro on Saturday, and a referee AI compares them. Pretend money in a practice brokerage account. Nothing here is advice. ${META.sample ? 'Sample data for this preview.' : N ? 'The race started ' + LONG(0) + '; this page updates itself after every run.' : ''}</p></div>`;
+}
+
+function render() {
+  const xbt = (el, on, what) => { el.innerHTML = on ? XI.close : XI.open; el.setAttribute('aria-pressed', String(on)); el.setAttribute('aria-label', (on ? 'Shrink ' : 'Expand ') + what); el.title = on ? 'Show both sides' : 'Expand ' + what; };
+  xbt($('#xL'), xp === 'l', 'the chart'); xbt($('#xR'), xp === 'r', 'the notes');
+  $('#railL').innerHTML = `${XI.r}${avatar(bot)}<span>Show the chart</span>`;
+  $('#railR').innerHTML = `${XI.l}${avatar(bot)}<span>Show the notes</span>`;
+  $$('#rng button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.r === rng)));
+  buildDays(); placeKnob(); placeUl(); placeDay(); placeCm(); tiles(); chart();
+  $$('.d', days).forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.i === day)));
+  $$('[data-s]', days).forEach((b) => (b.disabled = day + +b.dataset.s < 0 || day + +b.dataset.s > N - 1));
+  $('#panel').className = `card right glow ${bot}`;
+  $('#chartc').className = `card chartc glow ${bot}`;
+  const v = $('#view');
+  v.innerHTML = { day: viewDay, trades: viewTrades, retro: viewRetro, ideas: viewIdeas, how: viewHow }[tab]();
+  v.scrollTop = 0;
+  if (tab === 'day') typeSum();
+  $$('[data-st]', v).forEach((b) => (b.onclick = () => { step = +b.dataset.st; render(); }));
+  $$('[data-go]', v).forEach((b) => (b.onclick = () => {
+    if (+b.dataset.go > 0 && step === 3) { if (day < N - 1) { day++; step = 0; } else { tab = 'retro'; wk = 99; save(); } }
+    else step = Math.max(0, Math.min(3, step + +b.dataset.go));
+    render();
+  }));
+  $$('[data-tf]', v).forEach((b) => (b.onclick = () => { tf = b.dataset.tf; render(); }));
+  $$('[data-wk]', v).forEach((b) => (b.onclick = () => { wk = +b.dataset.wk; render(); }));
+  $$('.t>button', v).forEach((b) => (b.onclick = (e) => {
+    const t = b.parentElement, open = !t.classList.contains('open');
+    t.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open));
+    if (open && +t.dataset.pl > 0) burst(e.clientX, e.clientY);
+    if (open && +t.dataset.pl < 0 && !RM) { t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake'); }
+    const p = $('path', t);
+    if (open && p && !RM) { const L = p.getTotalLength(); p.style.strokeDasharray = L; p.animate([{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 800, easing: 'cubic-bezier(.645,.045,.355,1)' }); }
+  }));
+}
+function burst(x, y) {
+  if (RM) return;
+  const cols = ['#f0381f', '#1f56d8', '#0b8a49', '#eba313'];
+  for (let i = 0; i < 32; i++) {
+    const s = document.createElement('i'); s.className = 'burst'; s.style.left = x + 'px'; s.style.top = y + 'px'; s.style.background = cols[i % 4]; s.style.borderRadius = i % 3 ? '2px' : '50%'; document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2, v = 60 + Math.random() * 150;
+    s.animate([{ transform: 'translate(-50%,-50%)', opacity: 1 }, { transform: `translate(${Math.cos(a) * v}px,${Math.sin(a) * v + 130}px) rotate(${Math.random() * 720}deg)`, opacity: 0 }], { duration: 900 + Math.random() * 400, easing: 'cubic-bezier(.2,.7,.4,1)' }).finished.then(() => s.remove());
+  }
+}
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && xp) { setXp(''); return; }
+  if (tab !== 'day' || e.target.closest('input,textarea')) return;
+  if (e.key === 'ArrowRight' && step < 3) { step++; render(); }
+  if (e.key === 'ArrowLeft' && step > 0) { step--; render(); }
+});
+$$('.card.glow').forEach((c) => c.addEventListener('pointermove', (e) => { const b = c.getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - b.left + 'px'); c.style.setProperty('--my', e.clientY - b.top + 'px'); }));
+new ResizeObserver(() => { placeKnob(); placeUl(); placeDay(); placeCm(); }).observe(document.body);
+document.fonts && document.fonts.ready.then(() => { placeKnob(); placeUl(); placeDay(); placeCm(); });
+
+function applyData(R) {
+  const ds = R.days || [];
+  N = ds.length;
+  META = { sample: false, updated: R.updated, market: R.market || {}, feed: R.feed || [], start: R.start, dates: ds.map((d) => d.date) };
+  DL = META.dates.map((s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''));
+  BASE = { hare: (R.base && R.base.hare) || 50000, tort: (R.base && R.base.tort) || 50000 };
+  const spy0 = (R.base && R.base.spy) || (ds[0] && ds[0].spy) || 1;
+  ACCT = { hare: ds.map((d) => d.hare.c), tort: ds.map((d) => d.tort.c) };
+  HARE_CUM = ACCT.hare.map((v) => v - BASE.hare);
+  HARE_PNL = ds.map((d) => d.hare.c - d.hare.o);
+  HARE = ACCT.hare.map((v) => (v / BASE.hare - 1) * 100);
+  TORT = ACCT.tort.map((v) => (v / BASE.tort - 1) * 100);
+  let sp = spy0; const spy = ds.map((d) => (sp = d.spy || sp));
+  SPX = spy.map((v) => (v / spy0 - 1) * 100);
+  ACCT.spx = SPX.map((v) => BASE[bot] * (1 + v / 100));
+  CUM = { hare: HARE, tort: TORT, spx: SPX };
+  DCH = { hare: HARE.map((v, i) => v - (i ? HARE[i - 1] : 0)), tort: ds.map((d) => (d.tort.c / d.tort.o - 1) * 100), spx: spy.map((v, i) => (v / (i ? spy[i - 1] : spy0) - 1) * 100) };
+  VOL = { hare: ds.map((d) => d.hare.used || 0), tort: ds.map((d) => d.tort.used || 0) };
+  OHLC = { hare: ds.map((d) => d.hare), tort: ds.map((d) => d.tort) };
+  WEEKS = [];
+  META.dates.forEach((s, i) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.toDateString(); if (!WEEKS.length || WEEKS.at(-1).k !== k) WEEKS.push(Object.assign([i, i], { k })); else WEEKS.at(-1)[1] = i; });
+  const ix = Object.fromEntries(META.dates.map((s, i) => [s, i])), short = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  DAY = { hare: {}, tort: {} }; TRADES = { hare: [], tort: [] }; RETROS = { hare: [], tort: [] }; IDEAS = { hare: [], tort: [] };
+  ['hare', 'tort'].forEach((k) => {
+    Object.entries((R.notes || {})[k] || {}).forEach(([s, n]) => {
+      if (!(s in ix)) return;
+      DAY[k][ix[s]] = { sum: n.summary || '', research: (n.research || []).map((r) => [r.fact, r.source]), concl: n.conclusion || '', plan: n.plan || '', todo: n.todo || [],
+        moves: (n.moves || []).map((m) => [m.time, m.kind, m.what, m.why]), good: n.reflection.good, bad: n.reflection.bad, lesson: n.reflection.lesson, next: n.reflection.next, own: n.own || '', raw: n.raw };
+    });
+    TRADES[k] = ((R.trades || {})[k] || []).map((t) => [short(t.date), t.symbol, t.name, t.side === 'short' ? 'Bet it falls' : 'Bought', t.pl, t.pct, t.why_in, t.why_out, t.held, t.spark || null, t.open]);
+    RETROS[k] = (R.retros || {})[k] || [];
+    IDEAS[k] = ((R.ideas || {})[k] || []).map((i) => [i.status, i.name, i.plain, i.record || '', i.judge || '']);
+  });
+}
+const loadData = async () => {
+  try {
+    const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
+    const r = await fetch('data/race.json?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    clearTimeout(t);
+    return r.ok ? await r.json() : null;
+  } catch (e) { return null; }
+};
+loadData().then((R) => {
+  if (R) applyData(R);
+  day = Math.max(0, N - 1);
+  landing(); render(); race();
+  if (!R) return;
+  setInterval(async () => {
+    const R2 = await loadData();
+    if (!R2 || R2.updated === META.updated) { stamp(); return; }
+    const atEnd = day >= N - 1;
+    applyData(R2);
+    if (atEnd) day = Math.max(0, N - 1);
+    landing(); render();
+  }, 60000);
+});
+
+/* ================= the hero: a 3D race under a pastel sky ================= */
+function race() {
+  const cv = $('#heroGl');
+  if (!window.THREE) { cv.remove(); return; }
+  let rd; try { rd = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); } catch (e) { cv.remove(); return; }
+  rd.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, 0.1, 300);
+  scene.fog = new THREE.Fog(0xffe0e9, 30, 120);
+  const C = { ink: 0x1d1f25, hare: 0xf0381f, tort: 0x1f56d8, spx: 0xeba313 };
+  const L = 18, SC = 1.5, BOT = 0.95;
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.38, metalness: 0.04, ...o });
+  const basic = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, ...o });
+
+  // ground, grid, distant hills and clouds
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), basic(0xeefaf5)); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
+  const grid = new THREE.GridHelper(90, 60, 0xbfe8dc, 0xbfe8dc); grid.material.transparent = true; grid.material.opacity = 0.75; scene.add(grid);
+  // a skyline of candlestick towers with glowing windows
+  const winTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#fff'; g.fillRect(9, 8, 14, 15); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; })();
+  const TOWER = [0x9fe3c4, 0xffb4a8, 0xb9ecd6, 0xffc9bf, 0xcdc4ff, 0x8fdcc0, 0xffa99c];
+  for (let sx = -90, tn = 0; sx < 90; tn++) {
+    const w = 3 + Math.random() * 3, h = 2.5 + Math.random() * 7, z = -52 - Math.random() * 12, col = TOWER[tn % TOWER.length], cx = sx + w / 2;
+    const tx = winTex.clone(); tx.needsUpdate = true; tx.repeat.set(Math.max(2, Math.round(w / 0.9)), Math.max(3, Math.round(h / 1.1)));
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, 2.6), std(col, { roughness: 0.7, emissive: 0xfff1c2, emissiveMap: tx, emissiveIntensity: 0.3 }));
+    m.position.set(cx, h / 2 + 1.3, z); scene.add(m);
+    const wh = 0.8 + Math.random() * 2.2, wick = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, wh, 8), std(col, { roughness: 0.6 }));
+    wick.position.set(cx, h + 1.3 + wh / 2, z); scene.add(wick);
+    const wl = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 1.3, 8), std(col, { roughness: 0.6 })); wl.position.set(cx, 0.65, z); scene.add(wl);
+    sx += w + 1.2 + Math.random() * 2.5;
+  }
+  const cloudM = std(0xffffff, { roughness: 1, emissive: 0xfff2f8, emissiveIntensity: 0.35 });
+  const clouds = Array.from({ length: 8 }, (_, i) => {
+    const g = new THREE.Group();
+    for (let j = 0; j < 5; j++) { const p = new THREE.Mesh(new THREE.SphereGeometry(0.8 + Math.random() * 0.8, 20, 14), cloudM); p.position.set((j - 2) * 0.95 + Math.random() * 0.4, Math.random() * 0.5 - (Math.abs(j - 2) * 0.25), Math.random() * 0.6); p.scale.y = 0.75; g.add(p); }
+    g.position.set(-40 + i * 11 + Math.random() * 4, 8 + Math.random() * 5, -16 - Math.random() * 14); g.userData.v = 0.25 + Math.random() * 0.35;
+    scene.add(g); return g;
+  });
+
+  const HN = Math.max(1, N), lanes = { tort: { z: -2, d: N ? TORT : [0] }, spx: { z: 0, d: N ? SPX : [0] }, hare: { z: 2, d: N ? HARE : [0] } };
+  Object.entries(lanes).forEach(([k, ln]) => {
+    ln.pts = [new THREE.Vector3(-L / 2 - 1.4, 0.05, ln.z), ...ln.d.map((v, i) => new THREE.Vector3(-L / 2 + (i / Math.max(1, HN - 1)) * L, 0.05 + Math.max(0, v) * SC, ln.z))];
+    ln.curve = new THREE.CatmullRomCurve3(ln.pts, false, 'catmullrom', 0.3);
+    ln.tube = new THREE.Mesh(new THREE.TubeGeometry(ln.curve, 260, 0.09, 10, false), basic(C[k]));
+    ln.tube.geometry.setDrawRange(0, 0); scene.add(ln.tube);
+    const S = 260, pos = [], al = [], u = [], idx = [];
+    for (let i = 0; i <= S; i++) { const p = ln.curve.getPoint(i / S); pos.push(p.x, p.y, p.z, p.x, 0, p.z); al.push(1, 0); u.push(i / S, i / S); if (i < S) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('al', new THREE.Float32BufferAttribute(al, 1)); g.setAttribute('uu', new THREE.Float32BufferAttribute(u, 1)); g.setIndex(idx);
+    ln.rib = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(C[k]) }, t: { value: 0 }, tm: { value: 0 } },
+      vertexShader: 'attribute float al;attribute float uu;varying float a;varying float u;void main(){a=al;u=uu;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader: 'uniform vec3 c;uniform float t;uniform float tm;varying float a;varying float u;void main(){if(u>t)discard;float s=.5+.5*sin(u*90.-tm*3.);gl_FragColor=vec4(c,pow(a,1.2)*(.2+.08*s));}' });
+    scene.add(new THREE.Mesh(g, ln.rib));
+    ln.dots = ln.pts.slice(1).map((p) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 10), basic(C[k])); m.position.copy(p); m.visible = false; scene.add(m); return m; });
+    ln.at = (f) => { const i = Math.max(0, Math.min(HN - 1, f)), a = Math.floor(i), b = Math.min(HN - 1, a + 1); return ln.pts[a + 1].clone().lerp(ln.pts[b + 1], i - a); };
+  });
+
+  // falling dollar bills
+  const billTex = (() => {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    g.fillStyle = '#93dcab'; rr(2, 2, 252, 124, 14); g.fill();
+    g.strokeStyle = '#3f9e66'; g.lineWidth = 5; rr(12, 12, 232, 104, 10); g.stroke();
+    g.fillStyle = '#e9fcf0'; g.beginPath(); g.ellipse(128, 64, 38, 42, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#2f8a56'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'bold 64px Georgia, serif'; g.fillText('$', 128, 68);
+    g.font = 'bold 24px Georgia, serif'; [[36, 36], [220, 36], [36, 94], [220, 94]].forEach(([x, y]) => g.fillText('$', x, y));
+    const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+  })();
+  const billG = new THREE.PlaneGeometry(1, 0.5, 8, 1);
+  { const p = billG.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin((p.getX(i) + 0.5) * Math.PI) * 0.08); billG.computeVertexNormals(); }
+  const billM = new THREE.MeshStandardMaterial({ map: billTex, side: THREE.DoubleSide, roughness: 0.75 });
+  const spawn = (b, top) => b.position.set(-12 + Math.random() * 28, top ? 9 + Math.random() * 3 : 1 + Math.random() * 9, -5 + Math.random() * 9);
+  const bills = Array.from({ length: 18 }, () => { const b = new THREE.Mesh(billG, billM); spawn(b, false); b.userData = { ph: Math.random() * 6, sp: 0.35 + Math.random() * 0.35, sw: 0.6 + Math.random() * 0.8 }; b.scale.setScalar(0.001); scene.add(b); return b; });
+  // sparkles
+  const SP = 160, spPos = new Float32Array(SP * 3), spCol = new Float32Array(SP * 3), spV = [];
+  const pal = [new THREE.Color(C.hare), new THREE.Color(C.tort), new THREE.Color(C.spx), new THREE.Color(0xffffff)];
+  for (let i = 0; i < SP; i++) { spPos.set([(Math.random() - 0.5) * 30, Math.random() * 8, (Math.random() - 0.5) * 12], i * 3); const c = pal[i % 4]; spCol.set([c.r, c.g, c.b], i * 3); spV.push(0.003 + Math.random() * 0.008); }
+  const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, '#ffffffcc'); gr.addColorStop(1, '#ffffff00'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const spG = new THREE.BufferGeometry(); spG.setAttribute('position', new THREE.BufferAttribute(spPos, 3)); spG.setAttribute('color', new THREE.BufferAttribute(spCol, 3));
+  scene.add(new THREE.Points(spG, new THREE.PointsMaterial({ size: 0.18, map: dotTex, vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false })));
+
+  /* a chibi robot: big round head, a dark screen face with glowing eyes, blush, tiny body */
+  function makeBot(kind) {
+    const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
+    const shell = kind === 'spx' ? 0xfbf6ec : 0xffffff;
+    const white = std(shell, { roughness: 0.32 }), acc = std(C[kind], { roughness: 0.35 }), ink = std(C.ink, { roughness: 0.15, metalness: 0.25 });
+    const eyeC = { hare: 0xff4a2b, tort: 0x3d7bff, spx: 0xffb11a }[kind];
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.3, 28, 18), white); body.scale.set(1, 0.92, 0.9); body.position.y = 0.38; inner.add(body);
+    const belt = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.04, 10, 40), acc); belt.rotation.x = Math.PI / 2; belt.position.y = 0.36; belt.scale.set(1, 0.9, 1); inner.add(belt);
+    const feet = [-0.14, 0.14].map((x) => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10), acc); f.scale.set(1, 0.6, 1.35); f.position.set(x, 0.06, 0.04); inner.add(f); return f; });
+    const arms = [-1, 1].map((s) => { const a = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), white); a.scale.set(1, 1.5, 1); a.position.set(s * 0.32, 0.4, 0.02); inner.add(a); return a; });
+    const head = new THREE.Group(); head.position.y = 1.0; inner.add(head);
+    const skull = new THREE.Mesh(new THREE.SphereGeometry(0.46, 40, 28), white); skull.scale.set(1.08, 0.96, 1); head.add(skull);
+    const fy = { hare: -0.03, tort: -0.12, spx: 0.03 }[kind];
+    const face = new THREE.Mesh(new THREE.SphereGeometry(0.4, 40, 28), ink); face.scale.set(0.8, 0.48, 0.55); face.position.set(0, fy, 0.27); head.add(face);
+    const eyeM = basic(eyeC), eyes = { neutral: new THREE.Group(), happy: new THREE.Group(), sad: new THREE.Group() };
+    [-1, 1].forEach((s) => {
+      const e = new THREE.Mesh(new THREE.SphereGeometry(0.058, 18, 12), eyeM); e.scale.set(0.9, 1.45, 0.5); e.position.set(s * 0.115, fy + 0.005, 0.48); eyes.neutral.add(e);
+      const hl = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), basic(0xffffff)); hl.position.set(s * 0.115 + 0.018, fy + 0.04, 0.505); eyes.neutral.add(hl);
+      const h = new THREE.Mesh(new THREE.TorusGeometry(0.058, 0.019, 8, 20, Math.PI), eyeM); h.position.set(s * 0.115, fy - 0.02, 0.475); eyes.happy.add(h);
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.058, 18, 12), eyeM); d.scale.set(1.05, 0.75, 0.5); d.rotation.z = -s * 0.42; d.position.set(s * 0.115, fy - 0.01, 0.48); eyes.sad.add(d);
+    });
+    Object.values(eyes).forEach((e) => head.add(e));
+    [-1, 1].forEach((s) => { const ck = new THREE.Mesh(new THREE.CircleGeometry(0.06, 20), basic(0xff9fb4, { transparent: true, opacity: 0.9 })); ck.position.set(s * 0.3, fy - 0.13, 0.35); ck.rotation.y = s * 0.68; head.add(ck); });
+    const parts = { g, inner, head, eyes, feet, arms, kind, mood: '', blink: 2 + Math.random() * 3, hop: 0 };
+    if (kind === 'hare') {
+      const pink = std(0xffab9e);
+      parts.ears = [-1, 1].map((s) => {
+        const ear = new THREE.Group(); ear.position.set(s * 0.19, 0.34, -0.03); ear.rotation.z = -s * 0.2; head.add(ear);
+        const seg = (len, parent, y) => { const grp = new THREE.Group(); grp.position.y = y; parent.add(grp); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, len, 20), white); c.position.y = len / 2; grp.add(c); const cap = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 12), white); cap.position.y = len; grp.add(cap); const inn = new THREE.Mesh(new THREE.BoxGeometry(0.075, len * 0.9, 0.03), pink); inn.position.set(0, len / 2, 0.088); grp.add(inn); return grp; };
+        const base = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 12), white); ear.add(base);
+        const low = seg(0.3, ear, 0), up = seg(0.28, low, 0.3);
+        if (s > 0) up.rotation.z = -0.95;
+        return { ear, up, s };
+      });
+      const bolt = new THREE.Shape(); [[0.03, 0.2], [-0.1, -0.02], [0.0, -0.02], [-0.06, -0.2], [0.12, 0.05], [0.02, 0.05], [0.09, 0.2]].forEach(([x, y], i) => (i ? bolt.lineTo(x, y) : bolt.moveTo(x, y)));
+      const b = new THREE.Mesh(new THREE.ExtrudeGeometry(bolt, { depth: 0.03, bevelEnabled: false }), basic(C.hare)); b.scale.setScalar(0.55); b.position.set(-0.005, 0.44, 0.27); inner.add(b);
+    }
+    if (kind === 'tort') {
+      const blue = std(C.tort, { flatShading: true, roughness: 0.32 });
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), blue); dome.scale.set(1.1, 0.98, 1.06); dome.position.y = 0.02; head.add(dome);
+      const seams = new THREE.LineSegments(new THREE.EdgesGeometry(dome.geometry, 1), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })); seams.scale.copy(dome.scale).multiplyScalar(1.005); seams.position.copy(dome.position); head.add(seams);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 10, 48), ink); rim.rotation.x = Math.PI / 2; rim.scale.set(1.1, 1.06, 1); rim.position.y = 0.02; head.add(rim);
+      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.2, 8), ink); ant.position.y = 0.6; head.add(ant);
+      parts.bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), basic(0x5e8cff)); parts.bulb.position.y = 0.72; head.add(parts.bulb);
+      const back = new THREE.Mesh(new THREE.SphereGeometry(0.36, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2), blue); back.rotation.x = -Math.PI / 2; back.scale.set(1, 1, 0.7); back.position.set(0, 0.4, -0.12); inner.add(back);
+    }
+    if (kind === 'spx') {
+      const gold = std(C.spx, { roughness: 0.25, metalness: 0.2 });
+      [-1, 1].forEach((s) => {
+        const h = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.32, 16), gold); h.position.set(s * 0.4, 0.36, 0); h.rotation.z = -s * 0.75; head.add(h);
+        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.16, 16), gold); tip.position.set(s * 0.5, 0.5, 0); tip.rotation.z = -s * 0.15; head.add(tip);
+        const ear = new THREE.Mesh(new THREE.SphereGeometry(0.12, 18, 12), white); ear.scale.set(1.1, 0.5, 0.65); ear.position.set(s * 0.53, 0.02, -0.02); ear.rotation.z = s * 0.35; head.add(ear);
+      });
+      const snout = new THREE.Mesh(new THREE.SphereGeometry(0.15, 24, 16), std(0xf3dcaa)); snout.scale.set(1.35, 0.72, 0.7); snout.position.set(0, -0.27, 0.37); head.add(snout);
+      [-1, 1].forEach((s) => { const n = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), basic(0x8f5c00)); n.position.set(s * 0.065, -0.26, 0.47); head.add(n); });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.013, 8, 24), gold); ring.position.set(0, -0.37, 0.46); head.add(ring);
+    }
+    g.scale.setScalar(BOT);
+    scene.add(g);
+    return parts;
+  }
+  const bots = { hare: makeBot('hare'), tort: makeBot('tort'), spx: makeBot('spx') };
+  const setMood = (b, m) => { if (b.mood === m) return; b.mood = m; Object.entries(b.eyes).forEach(([k, e]) => (e.visible = k === m)); };
+  Object.values(bots).forEach((b) => setMood(b, 'neutral'));
+  hop = (k) => { if (bots[k]) bots[k].hop = 1; };
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8f3ea, 0.95));
+  const sun = new THREE.DirectionalLight(0xfff4e6, 0.9); sun.position.set(6, 9, 7); scene.add(sun);
+  const rimL = new THREE.DirectionalLight(0xffd9f0, 0.5); rimL.position.set(-6, 4, -6); scene.add(rimL);
+
+  let W = 0, H = 0, vis = true;
+  const size = () => { W = cv.clientWidth; H = cv.clientHeight; if (!W || !H) return; rd.setPixelRatio(Math.min(devicePixelRatio, 2)); rd.setSize(W, H, false);
+    if (W > 820) { cam.aspect = (W * 1.4) / H; cam.setViewOffset(W * 1.4, H, 0, H * 0.02, W, H); } else { cam.aspect = W / H; cam.clearViewOffset(); } cam.updateProjectionMatrix(); };
+  new ResizeObserver(size).observe(cv);
+  new IntersectionObserver((es) => (vis = es[0].isIntersecting)).observe(cv);
+  let px = 0, py = 0;
+  addEventListener('pointermove', (e) => { px = (e.clientX / innerWidth) * 2 - 1; py = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
+  const tags = { hare: $('#hH'), tort: $('#hT'), spx: $('#hS') };
+  const t0 = performance.now(), INTRO = RM ? 0 : 3000, tmp = new THREE.Vector3(), focus = new THREE.Vector3();
+  let last = t0, shown = 0;
+  function pose(b, p, t, moving) {
+    const j = Math.sin(b.hop * Math.PI) * 0.7, k = b.kind;
+    const gait = k === 'hare' ? Math.abs(Math.sin(t * (moving ? 10 : 3.2))) * (moving ? 0.22 : 0.05) : k === 'tort' ? Math.abs(Math.sin(t * (moving ? 7 : 2))) * (moving ? 0.06 : 0.015) : Math.abs(Math.sin(t * (moving ? 8 : 2.6))) * (moving ? 0.1 : 0.02);
+    b.g.position.set(p.x, p.y + gait + j, p.z);
+    const toCam = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
+    b.g.rotation.y = toCam + (Math.PI / 2 - toCam) * (moving ? 0.55 : 0.18) + (b.hop > 0 ? (1 - b.hop) * Math.PI * 2 : 0);
+    b.inner.rotation.z = moving ? Math.sin(t * 9) * 0.06 : Math.sin(t * 1.3) * 0.03;
+    b.head.rotation.y += (px * 0.5 - b.head.rotation.y) * 0.08;
+    b.head.rotation.x += (py * 0.22 - b.head.rotation.x) * 0.08;
+    b.feet.forEach((f, i) => (f.position.y = 0.06 + (moving ? Math.max(0, Math.sin(t * 12 + i * Math.PI)) * 0.08 : 0)));
+    b.arms.forEach((a, i) => (a.rotation.x = moving ? Math.sin(t * 12 + i * Math.PI) * 0.8 : b.hop > 0 ? -2.4 : Math.sin(t * 2 + i) * 0.15));
+    if (b.ears) b.ears.forEach(({ ear, up, s }) => { ear.rotation.z = -s * 0.2 + Math.sin(t * 3 + s) * 0.08 + (moving ? s * 0.3 : 0); up.rotation.z = (s > 0 ? -0.95 : 0) + Math.sin(t * 4 + s) * 0.12; });
+    if (b.bulb) b.bulb.scale.setScalar(1 + Math.sin(t * 4) * 0.3);
+  }
+  function frame(now) {
+    requestAnimationFrame(frame);
+    if (!vis || !W) return;
+    const t = (now - t0) / 1000, k = INTRO ? Math.min(1, Math.max(0, (now - t0) / INTRO)) : 1, e = 1 - Math.pow(1 - k, 3);
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    shown = e * (HN - 1);
+    const moving = k < 1, frac = Math.min(1, (shown + 1.08) / HN);
+    Object.values(lanes).forEach((ln) => { const tot = ln.tube.geometry.index.count, n = Math.floor(tot * frac); ln.tube.geometry.setDrawRange(0, n - (n % 3)); ln.rib.uniforms.t.value = frac; ln.rib.uniforms.tm.value = t; ln.dots.forEach((d, i) => (d.visible = i <= shown + 0.02)); });
+    for (let i = 0; i < SP; i++) { spPos[i * 3 + 1] += spV[i] * (dt * 60); if (spPos[i * 3 + 1] > 8.5) spPos[i * 3 + 1] = 0; }
+    spG.attributes.position.needsUpdate = true;
+    clouds.forEach((c) => { c.position.x += c.userData.v * dt; if (c.position.x > 50) c.position.x = -50; });
+    bills.forEach((b) => { const u = b.userData; b.position.y -= u.sp * dt; b.position.x += Math.sin(t * u.sw + u.ph) * 0.006; if (b.position.y < 0.2) spawn(b, true);
+      b.rotation.set(Math.sin(t * u.sw * 1.3 + u.ph) * 0.9, t * 0.4 * u.sw + u.ph, Math.sin(t * u.sw + u.ph) * 0.5);
+      b.scale.setScalar(Math.max(0.001, Math.min(1, (k - 0.4) * 1.7, (b.position.y - 0.2) / 0.8))); });
+    const P = { hare: lanes.hare.at(shown), tort: lanes.tort.at(shown), spx: lanes.spx.at(shown) };
+    const di = Math.round(shown);
+    setMood(bots.hare, k < 1 ? 'neutral' : 'happy');
+    setMood(bots.tort, k < 1 ? 'neutral' : 'happy');
+    setMood(bots.spx, 'neutral');
+    Object.values(bots).forEach((b) => {
+      b.hop = Math.max(0, b.hop - 0.02);
+      if (b.mood === 'neutral') { b.blink -= dt; b.eyes.neutral.scale.y = b.blink < 0 ? 0.1 : 1; if (b.blink < -0.12) b.blink = 2.5 + Math.random() * 3; }
+    });
+    const sy = Math.min(1, scrollY / innerHeight), narrow = W < 820;
+    const yaw = 0.5 + px * 0.1 + Math.sin(t * 0.1) * 0.06, pitch = 0.2 + py * 0.04 + sy * 0.2, dd = (narrow ? 20 : 19) - sy * 3;
+    focus.set(P.hare.x - (narrow ? 2.4 : 2.6), narrow ? 2.8 : 2.6, 0);
+    cam.position.set(focus.x + Math.sin(yaw) * dd * Math.cos(pitch), focus.y + Math.sin(pitch) * dd, focus.z + Math.cos(yaw) * dd * Math.cos(pitch));
+    cam.lookAt(focus); cam.updateMatrixWorld();
+    ['hare', 'tort', 'spx'].forEach((kk) => pose(bots[kk], P[kk], t, moving));
+    const txt = { hare: `Hare ${sgn(HARE_CUM[di] || 0)}`, tort: `Tortoise ${pc(TORT[di] || 0)}`, spx: `Mr. Market ${pc(SPX[di] || 0)}` };
+    ['hare', 'tort', 'spx'].forEach((kk) => {
+      const b = bots[kk], el = tags[kk];
+      tmp.set(b.g.position.x, b.g.position.y + (kk === 'hare' ? 2.0 : kk === 'spx' ? -0.08 : 1.72) * BOT, b.g.position.z).project(cam);
+      if (el.textContent !== txt[kk]) el.textContent = txt[kk];
+      el.style.transform = `translate(${cv.offsetLeft + (tmp.x * 0.5 + 0.5) * W}px,${cv.offsetTop + (-tmp.y * 0.5 + 0.5) * H}px)`;
+      el.style.opacity = tmp.z < 1 && k > 0.6 ? 1 : 0;
+    });
+    rd.render(scene, cam);
+  }
+  size(); requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>
