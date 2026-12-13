@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Tortoise and the Hare</title>
-<meta name="claude:search" content="A race tracker for two AI trading bots with pretend money: the Hare, a day trader, and the Tortoise, which tries to beat the S&P 500 every month, racing Mr. Market (the S&P 500). A colorful landing page with a 3D race of cute robot mascots under a pastel sky, then a one-screen tracker with a real chart of the race, each day's research, plan, trades and evening reflection in plain English, every trade, the weekly retros and the ideas each bot is testing. Like a sports tracker or race dashboard for stock-picking robots.">
+<title>The Fox and the Hare</title>
+<meta name="claude:search" content="A race tracker for two AI trading bots with pretend money: the Hare, a day trader, and the Fox, which tries to beat the S&P 500 every month, racing Mr. Market (the S&P 500). A colorful landing page with a 3D race of cute robot mascots under a pastel sky, then a one-screen tracker with a real chart of the race, each day's research, plan, trades and evening reflection in plain English, every trade, the weekly retros and the ideas each bot is testing. Like a sports tracker or race dashboard for stock-picking robots.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 40 40%22%3E%3Cpath d=%22M4 28c5-1 7-7 12-7s6 5 11 2 5-9 9-10%22 fill=%22none%22 stroke=%22%231f56d8%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3Cpath d=%22M4 20c4 0 6-8 11-8s7 7 11 3 6-6 10-6%22 fill=%22none%22 stroke=%22%23f0381f%22 stroke-width=%224%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
 <style>
 :root{color-scheme:light;interpolate-size:allow-keywords;
   --card:#ffffff;--soft:#f5f3fb;--soft2:#e9e5f5;--ink:#17152a;--ink2:#5f5b74;--ink3:#8b87a0;--line:rgb(40 30 90/.09);
-  --hare:#f0381f;--tort:#1f56d8;--spx:#eba313;--up:#0b8a49;--down:#c42a30;
+  --hare:#f0381f;--fox:#1f56d8;--spx:#eba313;--up:#0b8a49;--down:#c42a30;
   --sans:"Familjen Grotesk",ui-sans-serif,system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;
   --sh:0 1px 2px rgb(40 30 90/.06),0 12px 32px -16px rgb(40 30 90/.28);--ease:cubic-bezier(.22,1,.36,1);--io:cubic-bezier(.645,.045,.355,1);--spring:cubic-bezier(.34,1.56,.64,1)}
 *{box-sizing:border-box;min-width:0}
@@ -23,7 +23,7 @@ p{margin:0;text-wrap:pretty}
 button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 :focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
 .up{color:var(--up)}.down{color:var(--down)}.mut{color:var(--ink2)}
-.hare{--c:var(--hare)}.tort{--c:var(--tort)}.spx{--c:var(--spx)}
+.hare{--c:var(--hare)}.fox{--c:var(--fox)}.spx{--c:var(--spx)}
 
 /* ===== avatars ===== */
 .ava{display:block;overflow:visible}
@@ -62,7 +62,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
 .hero h1{font-size:clamp(38px,1.6rem + 2.9vw,74px);letter-spacing:-.02em;line-height:1.02;max-width:15ch}
 .hero h1 .w{display:inline-block;animation:wordIn .9s var(--ease) both}
 @keyframes wordIn{from{opacity:0;translate:0 .4em;filter:blur(8px)}}
-.hero h1 .wh{color:var(--hare)}.hero h1 .wt{color:var(--tort)}
+.hero h1 .wh{color:var(--hare)}.hero h1 .wt{color:var(--fox)}
 .hero .lede{font-size:clamp(16px,.9rem + .3vw,19px);color:#4a4662;max-width:46ch}
 .hero .lede b{color:var(--ink)}
 .racers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(820px,62vw)}
@@ -339,7 +339,7 @@ button.tile:hover{translate:0 -2px}
 .idea:hover{translate:0 -2px;box-shadow:var(--sh)}
 .idea:nth-child(2){animation-delay:.06s}.idea:nth-child(3){animation-delay:.12s}.idea:nth-child(4){animation-delay:.18s}
 .st{justify-self:start;font-size:13px;font-weight:600;padding:5px 9px;border-radius:999px}
-.st.testing{background:color-mix(in srgb,var(--tort) 12%,transparent);color:var(--tort)}
+.st.testing{background:color-mix(in srgb,var(--fox) 12%,transparent);color:var(--fox)}
 .st.works{background:color-mix(in srgb,var(--up) 13%,transparent);color:var(--up)}
 .st.dropped{background:color-mix(in srgb,var(--down) 11%,transparent);color:var(--down)}
 .st.idea{background:var(--soft2);color:var(--ink2)}
@@ -504,14 +504,14 @@ button.tile:hover{translate:0 -2px}
 <section class="hero" id="top">
   <canvas id="heroGl" aria-hidden="true"></canvas>
   <div class="scrim"></div>
-  <div class="tag hare" id="hH"></div><div class="tag tort" id="hT"></div><div class="tag spx" id="hS"></div>
+  <div class="tag hare" id="hH"></div><div class="tag fox" id="hT"></div><div class="tag spx" id="hS"></div>
   <header class="top">
     <div class="logo">
-      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><path d="M6 27c4-1 6-6 10-6s5 4 9 2 4-8 9-9" fill="none" stroke="var(--tort)" stroke-width="3" stroke-linecap="round"/><path d="M6 20c3 0 5-7 9-7s6 6 9 3 5-5 10-5" fill="none" stroke="var(--hare)" stroke-width="3" stroke-linecap="round"/></svg>
-      <span>The Tortoise and the Hare<small>Two AI traders vs. the stock market</small></span>
+      <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#fff"/><path d="M6 27c4-1 6-6 10-6s5 4 9 2 4-8 9-9" fill="none" stroke="var(--fox)" stroke-width="3" stroke-linecap="round"/><path d="M6 20c3 0 5-7 9-7s6 6 9 3 5-5 10-5" fill="none" stroke="var(--hare)" stroke-width="3" stroke-linecap="round"/></svg>
+      <span>The Fox and the Hare<small>Two AI traders vs. the stock market</small></span>
     </div>
     <span class="live" id="live"><i></i><span id="liveT">Loading…</span></span>
-    <a class="cta" href="#race">Follow<span class="cta-x"> the race</span> <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
+    <a class="cta" href="#race"><span>Follow<span class="cta-x"> the race</span></span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>
   </header>
   <div class="hero-in">
     <p class="eyebrow" id="eyebrow"></p>
@@ -530,8 +530,8 @@ button.tile:hover{translate:0 -2px}
     <div class="ttl"><a href="#top" aria-label="Back to the top"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2M3 6l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2"/></svg></a>The race</div>
     <div class="seg" id="who" role="group" aria-label="Which bot">
       <i class="k" aria-hidden="true"></i>
-      <button data-b="hare" class="hare" aria-pressed="true"><span class="face" data-ava="hare"></span><span class="the">The </span>Hare</button>
-      <button data-b="tort" class="tort" aria-pressed="false"><span class="face" data-ava="tort"></span><span class="the">The </span>Tortoise</button>
+      <button data-b="hare" class="hare" aria-pressed="true"><span class="face" data-ava="hare"></span><span><span class="the">The </span>Hare</span></button>
+      <button data-b="fox" class="fox" aria-pressed="false"><span class="face" data-ava="fox"></span><span><span class="the">The </span>Fox</span></button>
     </div>
     <button class="mhow" id="mhow" aria-label="How it works" aria-pressed="false">?</button>
     <div class="days" id="days" role="group" aria-label="Which day"></div>
@@ -586,13 +586,13 @@ const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&
 const usd = (v) => (v < 0 ? '−' : '') + '$' + Math.abs(Math.round(v)).toLocaleString('en-US');
 const sgn = (v) => (v > 0 ? '+' : '') + usd(v);
 const pc = (v, d = 1) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(d) + '%';
-const NAME = { hare: 'The Hare', tort: 'The Tortoise', spx: 'Mr. Market' };
-const SHORT = { hare: 'Hare', tort: 'Tortoise', spx: 'Mr. Market' };
-const COL = { hare: '#f0381f', tort: '#1f56d8', spx: '#eba313' };
+const NAME = { hare: 'The Hare', fox: 'The Fox', spx: 'Mr. Market' };
+const SHORT = { hare: 'Hare', fox: 'Fox', spx: 'Mr. Market' };
+const COL = { hare: '#f0381f', fox: '#1f56d8', spx: '#eba313' };
 const ORD = ['1st', '2nd', '3rd'];
 
 /* ================= the avatars (SVG) ================= */
-const EYE = { hare: '#ff4a2b', tort: '#3d7bff', spx: '#f0a400' };
+const EYE = { hare: '#ff4a2b', fox: '#3d7bff', spx: '#f0a400' };
 function eyes(kind, mood, y, col) {
   const c = col || EYE[kind];
   if (mood === 'happy') return `<g class="eyes happy glow" style="color:${c}"><path d="M22.5 ${y + 6} q3.2 -6 6.4 0 M35.1 ${y + 6} q3.2 -6 6.4 0" fill="none" stroke="${c}" stroke-width="3.2" stroke-linecap="round"/></g>`;
@@ -608,13 +608,13 @@ function avatar(kind, mood = 'neutral') {
     <circle cx="32" cy="40" r="19" fill="#fff" ${OUT}/>${cheeks(48.5, 17.6, 46.4)}
     <rect x="19" y="32.5" width="26" height="15" rx="7.5" fill="#1d1f25"/>${eyes('hare', mood, 35.5)}
     <path d="M30 56.5l-2.6 3.6h2.6l-1.2 3 4-4.4h-2.6l1.4-2.2z" fill="#f0381f"/></svg>`;
-  if (kind === 'tort') return `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true">
+  if (kind === 'fox') return `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true">
+    <path d="M13 33L15.5 6.5 30.5 21z" fill="#1f56d8" stroke="#1f56d8" stroke-width="2.5" stroke-linejoin="round"/><path d="M17 26.5l1.3-13.5 7.4 8z" fill="#cfe0ff"/>
+    <path d="M51 33L48.5 6.5 33.5 21z" fill="#1f56d8" stroke="#1f56d8" stroke-width="2.5" stroke-linejoin="round"/><path d="M47 26.5l-1.3-13.5-7.4 8z" fill="#cfe0ff"/>
+    <path d="M14.5 40.5L6.5 44.8l9 2.4z" fill="#fff" ${OUT}/><path d="M49.5 40.5l8 4.3-9 2.4z" fill="#fff" ${OUT}/>
     <circle cx="32" cy="39" r="19" fill="#fff" ${OUT}/>${cheeks(48, 17.4, 46.6)}
-    <g class="ant"><path d="M32 15.5V8" stroke="#1d1f25" stroke-width="1.8"/><circle cx="32" cy="6.5" r="2.8" fill="#5e8cff"/></g>
-    <path d="M11 35.5a21 21 0 0 1 42 0z" fill="#1f56d8"/>
-    <path d="M32 14.6v20.9M19.5 20.5l5 15M44.5 20.5l-5 15M13.6 28.5h36.8" stroke="#fff" stroke-opacity=".5" stroke-width="1.3" fill="none"/>
-    <rect x="9.5" y="33.5" width="45" height="5" rx="2.5" fill="#1d1f25"/>
-    <rect x="19" y="40" width="26" height="13.5" rx="6.75" fill="#1d1f25"/>${eyes('tort', mood, 42.5)}</svg>`;
+    <rect x="19" y="31.5" width="26" height="14" rx="7" fill="#1d1f25"/>${eyes('fox', mood, 34.5)}
+    <path d="M29 50.2h6l-3 3.6z" fill="#1f56d8" stroke="#1f56d8" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
   return `<svg class="ava" viewBox="0 0 64 64" aria-hidden="true">
     <path d="M17 27C8.5 25 6 16 10 9.5c1.6 7 5.5 11 12 12.5z" fill="#eba313"/><path d="M47 27c8.5-2 11-11 7-17.5-1.6 7-5.5 11-12 12.5z" fill="#eba313"/>
     <ellipse cx="11.5" cy="35" rx="6" ry="3.4" fill="#fbf6ec" ${OUT} transform="rotate(-22 11.5 35)"/><ellipse cx="52.5" cy="35" rx="6" ry="3.4" fill="#fbf6ec" ${OUT} transform="rotate(22 52.5 35)"/>
@@ -635,17 +635,17 @@ let DL = ['Mon Dec 14', 'Tue Dec 15', 'Wed Dec 16', 'Thu Dec 17', 'Fri Dec 18', 
 let HARE_PNL = [212, -148, 390, 75, -260, 410, 188, -95, 60, 330, -120, 240, -42];
 let HARE_CUM = HARE_PNL.reduce((a, v) => (a.push((a.at(-1) || 0) + v), a), []);
 let HARE = HARE_CUM.map((v) => v / 500);
-let TORT = [0.4, 0.9, 0.6, 1.4, 1.1, 1.9, 2.6, 2.4, 2.7, 3.3, 2.9, 3.6, 3.1];
+let FOX = [0.4, 0.9, 0.6, 1.4, 1.1, 1.9, 2.6, 2.4, 2.7, 3.3, 2.9, 3.6, 3.1];
 let SPX = [0.2, 0.5, 0.1, 0.6, 0.3, 0.8, 1.1, 0.9, 1.2, 1.5, 1.0, 1.4, 1.2];
-let CUM = { hare: HARE, tort: TORT, spx: SPX };
+let CUM = { hare: HARE, fox: FOX, spx: SPX };
 const DAYCH = (a) => a.map((v, i) => +(v - (i ? a[i - 1] : 0)).toFixed(2));
-let DCH = { hare: DAYCH(HARE), tort: DAYCH(TORT), spx: DAYCH(SPX) };
-let BASE = { hare: 50000, tort: 50000 }, WEEKS = [[0, 4], [5, 8], [9, 12]], META = { sample: true, feed: null };
+let DCH = { hare: DAYCH(HARE), fox: DAYCH(FOX), spx: DAYCH(SPX) };
+let BASE = { hare: 50000, fox: 50000 }, WEEKS = [[0, 4], [5, 8], [9, 12]], META = { sample: true, feed: null };
 const dayLab = (i) => (DL[i] ? { lab: DL[i].slice(0, 3), d: DL[i].slice(4) } : { lab: '', d: '' });
-const hasNote = (i) => !!(DAY.hare[i] || DAY.tort[i]);
+const hasNote = (i) => !!(DAY.hare[i] || DAY.fox[i]);
 const weekOf = (i) => Math.max(0, WEEKS.findIndex(([a, b]) => i >= a && i <= b));
 const rich = (t) => esc(t || '').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
-const rankOf = (i) => { const r = [['hare', HARE[i]], ['tort', TORT[i]], ['spx', SPX[i]]].sort((a, b) => b[1] - a[1]); return Object.fromEntries(r.map(([k], n) => [k, n])); };
+const rankOf = (i) => { const r = [['hare', HARE[i]], ['fox', FOX[i]], ['spx', SPX[i]]].sort((a, b) => b[1] - a[1]); return Object.fromEntries(r.map(([k], n) => [k, n])); };
 
 let DAY = {
   hare: {
@@ -678,7 +678,7 @@ let DAY = {
       good: 'Its best idea (buy the first dip after good news) worked again.', bad: 'Sold Micron before its target, and the Tesla bet lost again.', lesson: 'Hold to the target unless the price actually breaks down. A pause isn’t a reason to sell.', next: 'Market closed Friday for New Year’s. Weekly retro on Saturday.',
       own: 'Day −$42: MU +204 (+0.7R, exited early: deviation), TSLA −204 (−1R), SOFI −42. H-004 6W/2L. H-006 1W/4L → drop at retro.' },
   },
-  tort: {
+  fox: {
     9: { sum: 'No trades today. I was up 0.6% while the market rose 0.3%: my chip companies led again.',
       research: [['Korean chip exports were up 40% from a year ago: good news for the chip companies it owns.', 'Reuters, 6:45am'], ['Eli Lilly’s new weight-loss pill moved a step closer to approval.', 'FDA calendar'], ['Holiday week: quieter trading.', 'Its own notes']],
       concl: 'Nothing in the news breaks its reasons for owning **what it owns**.',
@@ -719,7 +719,7 @@ let TRADES = {
     ['Dec 29', 'TSLA', 'Tesla', 'Bet it falls', -120, -1.0, 'Up 3% with no news, then slipped below its morning average.', 'Kept rising; safety exit.', '45m', 9],
     ['Dec 28', 'PLTR', 'Palantir', 'Bought', 330, 2.1, 'Upgraded by a big bank; its first dip held.', 'Hit its target.', '1h 48m', 2],
   ],
-  tort: [
+  fox: [
     ['Dec 30', 'AVGO', 'Broadcom (a third of it)', 'Sold', 248, 7.9, 'Bought Dec 16 after its earnings showed AI sales doubling.', 'Sold a third at a new high so one company isn’t too much of the account.', '14 days', 7],
     ['Dec 30', 'SMH', 'a chip fund (25 companies)', 'Bought', 0, 0, 'The Broadcom money, spread across 25 chip companies.', 'Still holding.', 'open', 6, true],
     ['Dec 29', 'COST', 'more Costco', 'Bought', 12, 0.6, 'Strong December sales report.', 'Still holding.', 'open', 4, true],
@@ -744,20 +744,20 @@ let RETROS = {
       ref: 'The Hare’s rules are getting sharper week by week. Its wins come from one idea; the question is whether that idea survives a busier January.' },
     { w: 'Week 3 · Dec 28–31', wait: 'The Hare writes this retro on Saturday, January 2, after the week ends.' },
   ],
-  tort: [
+  fox: [
     { w: 'Week 1 · Dec 14–18', res: '+1.1%', used: 'Market +0.3%', hit: 'Ahead 0.8 pts',
       plain: 'Went all in on day one: mostly chip companies, plus Costco and Nike. Nike’s sales report was bad, so it sold within two days: a $310 loss that could have been bigger. Chips carried the week.',
       worked: 'Owning the AI chip makers: Nvidia +4%, the chip fund +3%.', didnt: 'Nike: bought it cheap before its report; the report was bad.',
       chg: [['rule', 'Sell within two days after a bad sales report.'], ['new', 'Bought Broadcom after its strong earnings.'], ['keep', 'Stay fully invested.']],
       next: 'Look for a second kind of company to own, so it isn’t only chips.',
-      ref: 'The Tortoise is ahead, but nearly all of it is chips. That’s one bet, not five. Worth watching if chips have a bad week.' },
+      ref: 'The Fox is ahead, but nearly all of it is chips. That’s one bet, not five. Worth watching if chips have a bad week.' },
     { w: 'Week 2 · Dec 21–24', res: '+1.6%', used: 'Market +0.9%', hit: 'Ahead 0.7 pts',
       plain: 'Another week ahead of the market. Bought Eli Lilly, a drug maker, to own something that doesn’t move with chips. Lilly dipped, but chips kept rising.',
       worked: 'Chips again, and Costco held steady on a down day.', didnt: 'Eli Lilly is down 1.3% since it bought.',
       chg: [['new', 'Bought Eli Lilly: a different kind of company.'], ['keep', 'The sell-after-a-bad-report rule (2 for 2).'], ['rule', 'Keep chips under half the account.']],
       next: 'Last week of December. Protect the lead; don’t chase.',
-      ref: 'Both bots are ahead of where they started. The Tortoise is taking fewer, bigger swings and explaining each one well.' },
-    { w: 'Week 3 · Dec 28–31', wait: 'The Tortoise writes this retro on Saturday, January 2. December’s final score is already in: +3.1% vs the market’s +1.2%.' },
+      ref: 'Both bots are ahead of where they started. The Fox is taking fewer, bigger swings and explaining each one well.' },
+    { w: 'Week 3 · Dec 28–31', wait: 'The Fox writes this retro on Saturday, January 2. December’s final score is already in: +3.1% vs the market’s +1.2%.' },
   ],
 };
 
@@ -768,7 +768,7 @@ let IDEAS = {
     ['dropped', 'Bet against jumps with no news', 'Stocks that jump for no reason give it back by afternoon.', 'lwlll', '1 win in 5: being dropped Saturday'],
     ['idea', 'Wider safety exits on choppy afternoons', 'Leave more room so normal wiggles don’t knock it out.', '', 'From Wednesday’s reflection'],
   ],
-  tort: [
+  fox: [
     ['testing', 'Own the AI chip makers while orders grow', 'Companies selling AI chips keep beating the market while their orders grow.', 'wwwwwlw', 'Judge at the end of January'],
     ['works', 'Sell fast after a bad sales report', 'A stock that misses its sales estimate usually keeps sliding for days.', 'ww', 'Kept after 2 for 2'],
     ['testing', 'Hold a steady store next to the chip makers', 'Costco softens the bad days for chips.', 'wwl', 'Judge at the end of January'],
@@ -788,7 +788,7 @@ const odo = (el, v) => {
 
 /* ================= state ================= */
 let bot = 'hare', day = 12, tab = 'day', step = 0, tf = 'all', wk = 99, cmode = 'line', rng = 'all', xp = '', hop = () => {};
-try { const s = JSON.parse(localStorage.getItem('th-state') || '{}'); if (s.bot === 'hare' || s.bot === 'tort') bot = s.bot; if (s.tab) tab = s.tab; if (s.cmode === 'line' || s.cmode === 'candle') cmode = s.cmode; if (['1w', '2w', 'all'].includes(s.rng)) rng = s.rng; } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('th-state') || '{}'); if (s.bot === 'hare' || s.bot === 'fox') bot = s.bot; if (s.tab) tab = s.tab; if (s.cmode === 'line' || s.cmode === 'candle') cmode = s.cmode; if (['1w', '2w', 'all'].includes(s.rng)) rng = s.rng; } catch (e) {}
 const MQ = matchMedia('(max-width:760px)');
 const save = () => { try { localStorage.setItem('th-state', JSON.stringify({ bot, tab, cmode, rng })); } catch (e) {} };
 
@@ -802,11 +802,12 @@ function headline() {
   const last = N - 1, d0 = new Date((META.dates ? META.dates[last] : '2026-12-31') + 'T12:00:00');
   const month = d0.toLocaleDateString('en-US', { month: 'long' });
   let m0 = last; while (m0 > 0 && (META.dates ? META.dates[m0 - 1].slice(0, 7) === META.dates[last].slice(0, 7) : m0 > 0)) m0--;
-  const t0 = m0 ? ACCT.tort[m0 - 1] : BASE.tort, s0 = m0 ? 1 + SPX[m0 - 1] / 100 : 1;
-  const ahead = ((ACCT.tort[last] / t0 - 1) - ((1 + SPX[last] / 100) / s0 - 1)) * 100, h = HARE_CUM[last];
+  const t0 = m0 ? ACCT.fox[m0 - 1] : BASE.fox, s0 = m0 ? 1 + SPX[m0 - 1] / 100 : 1;
+  const ahead = ((ACCT.fox[last] / t0 - 1) - ((1 + SPX[last] / 100) / s0 - 1)) * 100, h = HARE_CUM[last];
   const pts = Math.abs(ahead).toFixed(1);
-  const w = [['The', 'wt'], ['Tortoise', 'wt'], ['is'], [pts], [pts === '1.0' ? 'point' : 'points'], [ahead >= 0 ? 'ahead' : 'behind'], ['of'], ['the'], ['market'], ['in'], [month + '.']];
-  return w.concat([['The', 'wh'], ['Hare', 'wh'], ['is'], ...(Math.round(h) === 0 ? [['even.']] : [[h > 0 ? 'up' : 'down'], [usd(Math.abs(h)) + '.']])]);
+  const w = [['The', 'wt'], ['Fox', 'wt'], ['is'], [pts], [pts === '1.0' ? 'point' : 'points'], [ahead >= 0 ? 'ahead' : 'behind'], ['of'], ['the'], ['market'], ['in'], [month + '.']];
+  const hp = HARE[last];
+  return w.concat([['The', 'wh'], ['Hare', 'wh'], ['is'], ...(Math.abs(hp) < 0.05 ? [['even.']] : [[hp > 0 ? 'up' : 'down'], [Math.abs(hp).toFixed(1) + '%.']])]);
 }
 function landing() {
   const words = headline(), txt = words.map((x) => x[0]).join(' ');
@@ -814,13 +815,13 @@ function landing() {
     $('#h1').dataset.t = txt;
     $('#h1').innerHTML = words.map(([w, c], i) => `<span class="w ${c || ''}" style="animation-delay:${(0.15 + i * 0.045).toFixed(3)}s">${esc(w)}</span>`).join(' ');
   }
-  const L = N - 1, r = N ? rankOf(L) : { hare: 0, tort: 1, spx: 2 }, since = N ? 'since ' + DL[0].slice(4) : 'starts soon';
+  const L = N - 1, r = N ? rankOf(L) : { hare: 0, fox: 1, spx: 2 }, since = N ? 'since ' + DL[0].slice(4) : 'starts soon';
   const cards = [
     ['hare', 'The Hare', 'Day trader. Trades $5,000+ a day, owns nothing overnight.', usd(N ? ACCT.hare[L] : BASE.hare), N ? pc(HARE[L]) : '', N && HARE[L] < 0],
-    ['tort', 'The Tortoise', 'Monthly investor. Always all in, must beat the market each month.', usd(N ? ACCT.tort[L] : BASE.tort), N ? pc(TORT[L]) : '', N && TORT[L] < 0],
+    ['fox', 'The Fox', 'Monthly investor. Always all in, must beat the market each month.', usd(N ? ACCT.fox[L] : BASE.fox), N ? pc(FOX[L]) : '', N && FOX[L] < 0],
     ['spx', 'Mr. Market', 'The S&P 500: 500 of America’s biggest companies. The pace to beat.', pc(N ? SPX[L] : 0, 2), since, false],
   ];
-  $('#racers').innerHTML = cards.map(([k, n, sub, v, d, neg]) => `<button class="rc ${k}" data-go="${k}"><span class="av">${avatar(k, k === 'spx' ? 'neutral' : neg ? 'sad' : 'happy')}</span><span class="nm">${n.replace(/^The /, '<span class="the">The </span>')}${N ? `<span class="rank ${r[k] === 0 ? 'r1' : ''}">${ORD[r[k]]}</span>` : ''}</span><span class="vl"><span class="odo" data-to="${esc(v)}"></span><small class="${k === 'spx' ? 'mut' : neg ? 'down' : 'up'}">${d}</small></span><span class="sub">${esc(sub)}</span></button>`).join('');
+  $('#racers').innerHTML = cards.map(([k, n, sub, v, d, neg]) => `<button class="rc ${k}" data-go="${k}"><span class="av">${avatar(k, k === 'spx' ? 'neutral' : neg ? 'sad' : 'happy')}</span><span class="nm"><span>${n.replace(/^The /, '<span class="the">The </span>')}</span>${N ? `<span class="rank ${r[k] === 0 ? 'r1' : ''}">${ORD[r[k]]}</span>` : ''}</span><span class="vl"><span class="odo" data-to="${esc(v)}"></span><small class="${k === 'spx' ? 'mut' : neg ? 'down' : 'up'}">${d}</small></span><span class="sub">${esc(sub)}</span></button>`).join('');
   setTimeout(() => $$('#racers .odo').forEach((o) => odo(o, o.dataset.to)), RM ? 0 : 900);
   $$('#racers .rc').forEach((c) => {
     c.addEventListener('pointermove', (e) => { const b = c.getBoundingClientRect(), x = (e.clientX - b.left) / b.width, y = (e.clientY - b.top) / b.height; c.style.setProperty('--ry', ((x - 0.5) * 10).toFixed(1) + 'deg'); c.style.setProperty('--rx', ((0.5 - y) * 10).toFixed(1) + 'deg'); c.style.setProperty('--gx', x * 100 + '%'); c.style.setProperty('--gy', y * 100 + '%'); });
@@ -828,16 +829,16 @@ function landing() {
     c.addEventListener('pointerleave', () => { c.style.setProperty('--rx', '0deg'); c.style.setProperty('--ry', '0deg'); });
     c.onclick = () => { const k = c.dataset.go; if (k === 'spx') tab = 'how'; else { bot = k; tab = 'day'; } save(); render(); $('#race').scrollIntoView({ behavior: RM ? 'auto' : 'smooth' }); };
   });
-  const NM = { hare: 'HARE', tort: 'TORTOISE', spx: 'MR. MARKET' };
+  const NM = { hare: 'HARE', fox: 'FOX', spx: 'MR. MARKET' };
   const T = META.feed || [
     ['hare', 'Sold 300 SoFi at $18.06 (−$42). Owns nothing overnight, as always.'],
     ['spx', '−0.2% on Thursday, +1.2% for December.'],
-    ['tort', 'No trades. Won December by 1.9 points.'],
+    ['fox', 'No trades. Won December by 1.9 points.'],
     ['hare', 'Bought 120 Micron at $112.40 after its first dip held.'],
     ['hare', 'Safety exit on Tesla: −$204. The “bet against no-news jumps” idea is 1 for 5.'],
-    ['tort', 'Lesson: a big lead from one industry is luck until it works in a second one.'],
+    ['fox', 'Lesson: a big lead from one industry is luck until it works in a second one.'],
     ['hare', 'Lesson: hold to the target unless the price actually breaks down.'],
-    ['tort', 'January plan: keep chips under 45% of the account.'],
+    ['fox', 'January plan: keep chips under 45% of the account.'],
   ];
   const feed = T.length ? T : [['spx', 'The race starts soon. The bots’ first notes appear here.']];
   const one = feed.map(([k, t]) => `<span class="${k}"><i></i><b>${NM[k] || ''}</b>${esc(t)}</span>`).join('');
@@ -909,23 +910,23 @@ function tiles() {
   const tile = (k) => `<${k === 'spx' ? 'div' : 'button'} class="tile ${k}" ${k !== 'spx' ? `data-b="${k}"` : ''}><span class="av" id="av-${k}"></span><span class="nm"><span>${SHORT[k] === 'Mr. Market' ? 'Mr. Market' : 'The ' + SHORT[k]}</span><span class="rank" id="rk-${k}"></span></span><span class="vl"><span class="odo" id="o-${k}"></span></span><span class="sub" id="g-${k}"></span></${k === 'spx' ? 'div' : 'button'}>`;
   if (!el.dataset.built) {
     el.dataset.built = 1;
-    el.innerHTML = tile('hare') + tile('tort') + tile('spx');
+    el.innerHTML = tile('hare') + tile('fox') + tile('spx');
     $$('button.tile', el).forEach((x) => (x.onclick = () => pickBot(x.dataset.b)));
   }
   $$('.tile', el).forEach((x) => x.classList.toggle('on', x.dataset.b === bot));
   if (!N) {
-    ['hare', 'tort', 'spx'].forEach((k) => { $(`#av-${k}`).innerHTML = avatar(k); $(`#rk-${k}`).style.display = 'none'; $(`#g-${k}`).textContent = 'The race hasn’t started yet'; });
-    odo($('#o-hare'), usd(BASE.hare)); odo($('#o-tort'), usd(BASE.tort)); odo($('#o-spx'), pc(0, 2));
+    ['hare', 'fox', 'spx'].forEach((k) => { $(`#av-${k}`).innerHTML = avatar(k); $(`#rk-${k}`).style.display = 'none'; $(`#g-${k}`).textContent = 'The race hasn’t started yet'; });
+    odo($('#o-hare'), usd(BASE.hare)); odo($('#o-fox'), usd(BASE.fox)); odo($('#o-spx'), pc(0, 2));
     return;
   }
-  const hp = HARE_PNL[day], td = DCH.tort[day], sd = DCH.spx[day], ahead = TORT[day] - SPX[day];
-  const mood = { hare: hp >= 0 ? 'happy' : 'sad', tort: td >= sd ? 'happy' : 'sad', spx: sd >= 0 ? 'happy' : 'sad' };
-  ['hare', 'tort', 'spx'].forEach((k) => { $(`#av-${k}`).innerHTML = avatar(k, mood[k]); const rk = $(`#rk-${k}`); rk.style.display = ''; rk.textContent = ORD[r[k]]; rk.className = 'rank' + (r[k] === 0 ? ' r1' : ''); });
+  const hp = HARE_PNL[day], td = DCH.fox[day], sd = DCH.spx[day], ahead = FOX[day] - SPX[day];
+  const mood = { hare: hp >= 0 ? 'happy' : 'sad', fox: td >= sd ? 'happy' : 'sad', spx: sd >= 0 ? 'happy' : 'sad' };
+  ['hare', 'fox', 'spx'].forEach((k) => { $(`#av-${k}`).innerHTML = avatar(k, mood[k]); const rk = $(`#rk-${k}`); rk.style.display = ''; rk.textContent = ORD[r[k]]; rk.className = 'rank' + (r[k] === 0 ? ' r1' : ''); });
   odo($('#o-hare'), usd(ACCT.hare[day]));
-  odo($('#o-tort'), usd(ACCT.tort[day]));
+  odo($('#o-fox'), usd(ACCT.fox[day]));
   odo($('#o-spx'), pc(SPX[day], 2));
   $('#g-hare').innerHTML = `<b class="${hp >= 0 ? 'up' : 'down'}">${sgn(hp)}</b> ${wl.lab} · <span class="check${VOL.hare[day] < 5000 ? ' no' : ''}" aria-hidden="true">${VOL.hare[day] < 5000 ? '×' : '✓'}</span>traded ${usd(VOL.hare[day] || 0)}`;
-  $('#g-tort').innerHTML = `<b class="${td >= 0 ? 'up' : 'down'}">${pc(td)}</b> ${wl.lab} · <span class="check${ahead < 0 ? ' no' : ''}" aria-hidden="true">${ahead < 0 ? '×' : '✓'}</span>${ahead >= 0 ? 'ahead' : 'behind'} ${Math.abs(ahead).toFixed(1)} pts`;
+  $('#g-fox').innerHTML = `<b class="${td >= 0 ? 'up' : 'down'}">${pc(td)}</b> ${wl.lab} · <span class="check${ahead < 0 ? ' no' : ''}" aria-hidden="true">${ahead < 0 ? '×' : '✓'}</span>${ahead >= 0 ? 'ahead' : 'behind'} ${Math.abs(ahead).toFixed(1)} pts`;
   $('#g-spx').innerHTML = `<b class="${sd >= 0 ? 'up' : 'down'}">${pc(sd)}</b> ${wl.lab} · the pace to beat`;
 }
 
@@ -934,10 +935,10 @@ const niceTicks = (lo, hi, n = 4) => {
   const raw = (hi - lo) / n || 1, mag = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= raw);
   const out = []; for (let v = Math.floor(lo / st) * st; v <= Math.ceil(hi / st) * st + 1e-9; v += st) out.push(+v.toFixed(6)); return out;
 };
-let VOL = { hare: [8200, 12500, 18000, 6400, 14800, 21000, 9900, 7300, 5600, 15400, 12000, 16500, 35000], tort: [49800, 0, 2600, 3900, 7400, 0, 3600, 0, 0, 0, 2024, 6830, 0] };
-let ACCT = { hare: HARE_CUM.map((v) => 50000 + v), tort: TORT.map((v) => 50000 * (1 + v / 100)), spx: SPX.map((v) => 50000 * (1 + v / 100)) };
+let VOL = { hare: [8200, 12500, 18000, 6400, 14800, 21000, 9900, 7300, 5600, 15400, 12000, 16500, 35000], fox: [49800, 0, 2600, 3900, 7400, 0, 3600, 0, 0, 0, 2024, 6830, 0] };
+let ACCT = { hare: HARE_CUM.map((v) => 50000 + v), fox: FOX.map((v) => 50000 * (1 + v / 100)), spx: SPX.map((v) => 50000 * (1 + v / 100)) };
 let OHLC = {};
-['hare', 'tort'].forEach((k, n) => {
+['hare', 'fox'].forEach((k, n) => {
   let sd = 11 + n * 18; const r = () => ((sd = (sd * 16807) % 2147483647) / 2147483647);
   OHLC[k] = ACCT[k].map((c, i) => { const o = i ? ACCT[k][i - 1] : 50000, sp = Math.max(Math.abs(c - o), 140); return { o, c, h: Math.max(o, c) + sp * (0.12 + r() * 0.45), l: Math.min(o, c) - sp * (0.12 + r() * 0.45) }; });
 });
@@ -950,7 +951,7 @@ function quote(i) {
 function legend(i, hov) {
   const cls = (v) => (v >= 0 ? 'up' : 'down'), dc = (k) => (k === 'hare' ? HARE_PNL[i] : DCH[k][i]);
   let h = `<span class="d">${DL[i]}</span>`;
-  if (cmode === 'line') h += ['hare', 'tort', 'spx'].map((k) => `<span class="${k}"><i></i>${SHORT[k]} <b>${pc(CUM[k][i])}</b> <em class="${cls(dc(k))}">${k === 'hare' ? sgn(dc(k)) : pc(dc(k))}</em></span>`).join('');
+  if (cmode === 'line') h += ['hare', 'fox', 'spx'].map((k) => `<span class="${k}"><i></i>${SHORT[k]} <b>${pc(CUM[k][i])}</b> <em class="${cls(dc(k))}">${k === 'hare' ? sgn(dc(k)) : pc(dc(k))}</em></span>`).join('');
   else { const c = OHLC[bot][i]; h += `<span>O <b>${usd(c.o)}</b></span><span>H <b>${usd(c.h)}</b></span><span>L <b>${usd(c.l)}</b></span><span>C <b>${usd(c.c)}</b> <em class="${cls(c.c - c.o)}">${sgn(c.c - c.o)}</em></span><span>Traded <b>${usd(VOL[bot][i])}</b></span><span class="spx"><i></i>Mr. Market pace <b>${usd(ACCT.spx[i])}</b></span>`; }
   if (hov && hasNote(i) && i !== day) h += '<span class="hint">Click to read this day</span>';
   $('#lgd').innerHTML = h;
@@ -966,13 +967,13 @@ function chart(force) {
   }
   const key = cmode + bot + rng, anim = !RM && (force || key !== lastDrawn); lastDrawn = key; hoverI = -1;
   const line = cmode === 'line', i0 = rng === 'all' ? 0 : Math.min((rng === '1w' ? WEEKS.at(-1) : WEEKS.at(-2) || WEEKS.at(-1))[0], WEEKS[weekOf(day)][0]), ids = Array.from({ length: N - i0 }, (_, j) => j + i0), n = ids.length, last = N - 1;
-  const pre = line ? ids.flatMap((i) => [HARE[i], TORT[i], SPX[i]]).map((v) => pc(v)) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]).map((v) => usd(v));
+  const pre = line ? ids.flatMap((i) => [HARE[i], FOX[i], SPX[i]]).map((v) => pc(v)) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]).map((v) => usd(v));
   const R = Math.max(50, Math.ceil(Math.max(7, ...pre.map((t) => t.length)) * 7.1) + 18);
   $('#lgd').style.right = R + 'px';
   legend(day, false); const L = 6, T = Math.max(34, $('#lgd').offsetHeight + 12), B = 24, volH = line ? 0 : Math.max(44, (H - T - B) * 0.2), gv = line ? 0 : 14;
   const iw = W - L - R, ih = H - T - B - volH - gv, step = iw / n, X = (i) => L + step * (i - i0 + 0.5), y0 = T + ih, vb = T + ih + gv + volH;
   const base = line ? 0 : BASE[bot];
-  const vals = line ? ids.flatMap((i) => [HARE[i], TORT[i], SPX[i]]) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]);
+  const vals = line ? ids.flatMap((i) => [HARE[i], FOX[i], SPX[i]]) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]);
   if (i0 === 0) vals.push(base);
   let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo) * 0.1 || 1; lo -= pad; hi += pad * 1.8;
   const Y = (v) => T + (1 - (v - lo) / (hi - lo)) * ih, inv = (y) => lo + (1 - (y - T) / ih) * (hi - lo);
@@ -989,7 +990,7 @@ function chart(force) {
   const ends = [];
   let heads;
   if (line) {
-    const order = ['spx', 'tort', 'hare'].filter((k) => k !== bot).concat(bot);
+    const order = ['spx', 'fox', 'hare'].filter((k) => k !== bot).concat(bot);
     const path = (k) => ids.map((i, j) => (j ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(CUM[k][i]).toFixed(1)).join('');
     s += `<path d="${path(bot)}L${X(last).toFixed(1)} ${y0}L${X(i0).toFixed(1)} ${y0}Z" fill="url(#ga)" class="${anim ? 'fade' : ''}"/>`;
     order.forEach((k) => { const sel = k === bot; s += `<path d="${path(k)}" pathLength="1" class="ln ${anim ? 'draw' : ''}" stroke="${COL[k]}" stroke-width="${sel ? 2.8 : 1.8}" stroke-opacity="${sel ? 1 : 0.8}"/>`; });
@@ -1027,10 +1028,10 @@ function chart(force) {
     g += `<circle cx="${x}" cy="${ay}" r="14" fill="#fff" stroke="${COL[k]}" stroke-width="2"/>` + avatar(k, k === 'spx' ? 'neutral' : 'happy').replace('<svg class="ava"', `<svg class="ava" x="${x - 12}" y="${ay - 13}" width="24" height="24"`);
     s += `<g class="${anim ? 'head' : ''}">${g}</g>`;
   });
-  s += `<g id="xh" opacity="0" pointer-events="none"><line id="xv" x1="0" x2="0" y1="${T}" y2="${vb}" stroke="#17152a" stroke-opacity=".45" stroke-dasharray="3 3"/><line id="xhl" x1="${L}" x2="${L + iw}" y1="0" y2="0" stroke="#17152a" stroke-opacity=".45" stroke-dasharray="3 3"/><g id="xyp">${pill(L + iw + 3, 0, R - 6, '#17152a', '')}</g><g id="xxp">${pill(0, H - 10, 86, '#17152a', '', '#fff', true)}</g>${line ? ['hare', 'tort', 'spx'].map((k) => `<circle class="hd" data-k="${k}" r="4.5" fill="${COL[k]}" stroke="#fff" stroke-width="2"/>`).join('') : ''}</g>`;
+  s += `<g id="xh" opacity="0" pointer-events="none"><line id="xv" x1="0" x2="0" y1="${T}" y2="${vb}" stroke="#17152a" stroke-opacity=".45" stroke-dasharray="3 3"/><line id="xhl" x1="${L}" x2="${L + iw}" y1="0" y2="0" stroke="#17152a" stroke-opacity=".45" stroke-dasharray="3 3"/><g id="xyp">${pill(L + iw + 3, 0, R - 6, '#17152a', '')}</g><g id="xxp">${pill(0, H - 10, 86, '#17152a', '', '#fff', true)}</g>${line ? ['hare', 'fox', 'spx'].map((k) => `<circle class="hd" data-k="${k}" r="4.5" fill="${COL[k]}" stroke="#fff" stroke-width="2"/>`).join('') : ''}</g>`;
   s += `<rect id="hit" x="${L}" y="${T}" width="${iw}" height="${vb - T}" fill="transparent"/>`;
   svg.innerHTML = s;
-  svg.setAttribute('aria-label', line ? `Race chart: Tortoise ${pc(TORT[last])}, Hare ${pc(HARE[last])}, Mr. Market ${pc(SPX[last])} since December 14` : `Candlestick chart of ${NAME[bot]}'s account value, now ${usd(ACCT[bot][last])}`);
+  svg.setAttribute('aria-label', line ? `Race chart: Fox ${pc(FOX[last])}, Hare ${pc(HARE[last])}, Mr. Market ${pc(SPX[last])} since December 14` : `Candlestick chart of ${NAME[bot]}'s account value, now ${usd(ACCT[bot][last])}`);
   const qw = $('#qwho'); if (qw.dataset.b !== bot) { qw.dataset.b = bot; qw.innerHTML = `${avatar(bot, 'neutral')}<span>${NAME[bot]} · account value</span>`; }
   quote(day); legend(day, false);
   const xh = $('#xh', svg), xv = $('#xv', svg), xhl = $('#xhl', svg), xyp = $('#xyp', svg), xxp = $('#xxp', svg), hit = $('#hit', svg);
@@ -1081,9 +1082,9 @@ function stepBody(n, d) {
 }
 const EMPTY = { sum: 'No notes for this day.', research: [], concl: '', plan: '', todo: [], moves: [], good: '', bad: '', lesson: '', next: '', own: '' };
 function viewDay() {
-  if (!N) return `<div class="${bot}"><div class="say"><span class="me">${avatar(bot)}</span><div class="bubble"><p>The race hasn’t started yet. The first notes appear here with the Tortoise’s 8:30am plan${META.start ? ' on ' + new Date(META.start + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : ''}.</p></div></div></div>`;
+  if (!N) return `<div class="${bot}"><div class="say"><span class="me">${avatar(bot)}</span><div class="bubble"><p>The race hasn’t started yet. The first notes appear here with the Fox’s 8:30am plan${META.start ? ' on ' + new Date(META.start + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' }) : ''}.</p></div></div></div>`;
   const d = DAY[bot][day] || EMPTY, wl = dayLab(day);
-  const v = bot === 'hare' ? HARE_PNL[day] : DCH.tort[day];
+  const v = bot === 'hare' ? HARE_PNL[day] : DCH.fox[day];
   const mood = bot === 'hare' ? (v >= 0 ? 'happy' : 'sad') : (v >= DCH.spx[day] ? 'happy' : 'sad');
   const say = `<div class="say"><span class="me">${avatar(bot, mood)}</span><div class="bubble"><span class="big ${v >= 0 ? 'up' : 'down'}">${bot === 'hare' ? sgn(v) : pc(v)}</span><p aria-label="${esc(wl.lab + ' ' + wl.d + '. ' + d.sum)}"><b>${wl.lab} ${wl.d}.</b> <span id="type" aria-hidden="true"></span><i class="caret" aria-hidden="true"></i></p></div></div>`;
   if (xp === 'r') return `<div class="${bot}">${say}<div class="whole">${STEPS.map(([nm, sb], n) => `<section class="wsec"><span class="wn"><i>${n + 1}</i>${nm}<small>${sb}</small></span>${stepBody(n, d)}</section>`).join('')}</div></div>`;
@@ -1165,8 +1166,8 @@ function viewHow() {
     </svg>
     <ol class="loopm" aria-hidden="true">${nodes.map(([n, s], i) => `<li><i>${i + 1}</i><b>${n}</b><span>${s}</span></li>`).join('')}<li class="again"><i>↺</i><span>then again, every day</span></li></ol>
     <div class="cast">
-      <div class="hare"><span class="av">${avatar('hare', 'happy')}</span><h4>The Hare</h4><p>Trades at least $5,000 every day, buying and selling the same day. Owns nothing overnight.</p><ul><li><b>8:45am</b>Research, plan</li><li><b>10:00</b>Check-in</li><li><b>12:30pm</b>Check-in</li><li><b>3:30pm</b>Sells everything</li><li><b>6:30pm</b>Reflection</li></ul></div>
-      <div class="tort"><span class="av">${avatar('tort', 'happy')}</span><h4>The Tortoise</h4><p>Keeps all its money invested and tries to beat the market every calendar month.</p><ul><li><b>8:30am</b>Research, plan</li><li><b>3:40pm</b>Check-in</li><li><b>7:10pm</b>Reflection</li></ul></div>
+      <div class="hare"><span class="av">${avatar('hare', 'happy')}</span><h4>The Hare</h4><p>Trades at least $5,000 every day, buying and selling the same day. Owns nothing overnight.</p><ul><li><b>8:45am</b>Research, plan</li><li><b>Day</b>Checks in when it chooses, up to 8 times</li><li><b>3:50pm</b>Anything left is sold</li><li><b>6:30pm</b>Reflection</li></ul></div>
+      <div class="fox"><span class="av">${avatar('fox', 'happy')}</span><h4>The Fox</h4><p>Keeps all its money invested and tries to beat the market every calendar month.</p><ul><li><b>8:30am</b>Research, plan</li><li><b>Day</b>Checks in when it chooses, up to 4 times</li><li><b>7:10pm</b>Reflection</li></ul></div>
       <div class="spx"><span class="av">${avatar('spx')}</span><h4>Mr. Market</h4><p>The S&amp;P 500: 500 of America’s biggest companies in one basket. Not a bot, just the score you’d get by buying everything and waiting.</p></div>
     </div>
     <p class="fine">Both bots write a weekly retro on Saturday, and a referee AI compares them. Pretend money in a practice brokerage account. Nothing here is advice. ${META.sample ? 'Sample data for this preview.' : N ? 'The race started ' + LONG(0) + '; this page updates itself after every run.' : ''}</p></div>`;
@@ -1252,25 +1253,25 @@ function applyData(R) {
   N = ds.length;
   META = { sample: false, updated: R.updated, market: R.market || {}, feed: R.feed || [], start: R.start, dates: ds.map((d) => d.date) };
   DL = META.dates.map((s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ''));
-  BASE = { hare: (R.base && R.base.hare) || 50000, tort: (R.base && R.base.tort) || 50000 };
+  BASE = { hare: (R.base && R.base.hare) || 50000, fox: (R.base && R.base.fox) || 50000 };
   const spy0 = (R.base && R.base.spy) || (ds[0] && ds[0].spy) || 1;
-  ACCT = { hare: ds.map((d) => d.hare.c), tort: ds.map((d) => d.tort.c) };
+  ACCT = { hare: ds.map((d) => d.hare.c), fox: ds.map((d) => d.fox.c) };
   HARE_CUM = ACCT.hare.map((v) => v - BASE.hare);
   HARE_PNL = ds.map((d) => d.hare.c - d.hare.o);
   HARE = ACCT.hare.map((v) => (v / BASE.hare - 1) * 100);
-  TORT = ACCT.tort.map((v) => (v / BASE.tort - 1) * 100);
+  FOX = ACCT.fox.map((v) => (v / BASE.fox - 1) * 100);
   let sp = spy0; const spy = ds.map((d) => (sp = d.spy || sp));
   SPX = spy.map((v) => (v / spy0 - 1) * 100);
   ACCT.spx = SPX.map((v) => BASE[bot] * (1 + v / 100));
-  CUM = { hare: HARE, tort: TORT, spx: SPX };
-  DCH = { hare: HARE.map((v, i) => v - (i ? HARE[i - 1] : 0)), tort: ds.map((d) => (d.tort.c / d.tort.o - 1) * 100), spx: spy.map((v, i) => (v / (i ? spy[i - 1] : spy0) - 1) * 100) };
-  VOL = { hare: ds.map((d) => d.hare.used || 0), tort: ds.map((d) => d.tort.used || 0) };
-  OHLC = { hare: ds.map((d) => d.hare), tort: ds.map((d) => d.tort) };
+  CUM = { hare: HARE, fox: FOX, spx: SPX };
+  DCH = { hare: HARE.map((v, i) => v - (i ? HARE[i - 1] : 0)), fox: ds.map((d) => (d.fox.c / d.fox.o - 1) * 100), spx: spy.map((v, i) => (v / (i ? spy[i - 1] : spy0) - 1) * 100) };
+  VOL = { hare: ds.map((d) => d.hare.used || 0), fox: ds.map((d) => d.fox.used || 0) };
+  OHLC = { hare: ds.map((d) => d.hare), fox: ds.map((d) => d.fox) };
   WEEKS = [];
   META.dates.forEach((s, i) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.toDateString(); if (!WEEKS.length || WEEKS.at(-1).k !== k) WEEKS.push(Object.assign([i, i], { k })); else WEEKS.at(-1)[1] = i; });
   const ix = Object.fromEntries(META.dates.map((s, i) => [s, i])), short = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  DAY = { hare: {}, tort: {} }; TRADES = { hare: [], tort: [] }; RETROS = { hare: [], tort: [] }; IDEAS = { hare: [], tort: [] };
-  ['hare', 'tort'].forEach((k) => {
+  DAY = { hare: {}, fox: {} }; TRADES = { hare: [], fox: [] }; RETROS = { hare: [], fox: [] }; IDEAS = { hare: [], fox: [] };
+  ['hare', 'fox'].forEach((k) => {
     Object.entries((R.notes || {})[k] || {}).forEach(([s, n]) => {
       if (!(s in ix)) return;
       DAY[k][ix[s]] = { sum: n.summary || '', research: (n.research || []).map((r) => [r.fact, r.source]), concl: n.conclusion || '', plan: n.plan || '', todo: n.todo || [],
@@ -1312,7 +1313,7 @@ function race() {
   rd.outputEncoding = THREE.sRGBEncoding;
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(34, 1, 0.1, 300);
   scene.fog = new THREE.Fog(0xffe0e9, 30, 120);
-  const C = { ink: 0x1d1f25, hare: 0xf0381f, tort: 0x1f56d8, spx: 0xeba313 };
+  const C = { ink: 0x1d1f25, hare: 0xf0381f, fox: 0x1f56d8, spx: 0xeba313 };
   const L = 18, SC = 1.5, BOT = 0.95;
   const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.38, metalness: 0.04, ...o });
   const basic = (c, o = {}) => new THREE.MeshBasicMaterial({ color: c, ...o });
@@ -1341,7 +1342,7 @@ function race() {
     scene.add(g); return g;
   });
 
-  const HN = Math.max(1, N), lanes = { tort: { z: -2, d: N ? TORT : [0] }, spx: { z: 0, d: N ? SPX : [0] }, hare: { z: 2, d: N ? HARE : [0] } };
+  const HN = Math.max(1, N), lanes = { fox: { z: -2, d: N ? FOX : [0] }, spx: { z: 0, d: N ? SPX : [0] }, hare: { z: 2, d: N ? HARE : [0] } };
   Object.entries(lanes).forEach(([k, ln]) => {
     ln.pts = [new THREE.Vector3(-L / 2 - 1.4, 0.05, ln.z), ...ln.d.map((v, i) => new THREE.Vector3(-L / 2 + (i / Math.max(1, HN - 1)) * L, 0.05 + Math.max(0, v) * SC, ln.z))];
     ln.curve = new THREE.CatmullRomCurve3(ln.pts, false, 'catmullrom', 0.3);
@@ -1376,7 +1377,7 @@ function race() {
   const bills = Array.from({ length: 18 }, () => { const b = new THREE.Mesh(billG, billM); spawn(b, false); b.userData = { ph: Math.random() * 6, sp: 0.35 + Math.random() * 0.35, sw: 0.6 + Math.random() * 0.8 }; b.scale.setScalar(0.001); scene.add(b); return b; });
   // sparkles
   const SP = 160, spPos = new Float32Array(SP * 3), spCol = new Float32Array(SP * 3), spV = [];
-  const pal = [new THREE.Color(C.hare), new THREE.Color(C.tort), new THREE.Color(C.spx), new THREE.Color(0xffffff)];
+  const pal = [new THREE.Color(C.hare), new THREE.Color(C.fox), new THREE.Color(C.spx), new THREE.Color(0xffffff)];
   for (let i = 0; i < SP; i++) { spPos.set([(Math.random() - 0.5) * 30, Math.random() * 8, (Math.random() - 0.5) * 12], i * 3); const c = pal[i % 4]; spCol.set([c.r, c.g, c.b], i * 3); spV.push(0.003 + Math.random() * 0.008); }
   const dotTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, '#fff'); gr.addColorStop(0.35, '#ffffffcc'); gr.addColorStop(1, '#ffffff00'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
   const spG = new THREE.BufferGeometry(); spG.setAttribute('position', new THREE.BufferAttribute(spPos, 3)); spG.setAttribute('color', new THREE.BufferAttribute(spCol, 3));
@@ -1387,14 +1388,14 @@ function race() {
     const g = new THREE.Group(), inner = new THREE.Group(); g.add(inner);
     const shell = kind === 'spx' ? 0xfbf6ec : 0xffffff;
     const white = std(shell, { roughness: 0.32 }), acc = std(C[kind], { roughness: 0.35 }), ink = std(C.ink, { roughness: 0.15, metalness: 0.25 });
-    const eyeC = { hare: 0xff4a2b, tort: 0x3d7bff, spx: 0xffb11a }[kind];
+    const eyeC = { hare: 0xff4a2b, fox: 0x3d7bff, spx: 0xffb11a }[kind];
     const body = new THREE.Mesh(new THREE.SphereGeometry(0.3, 28, 18), white); body.scale.set(1, 0.92, 0.9); body.position.y = 0.38; inner.add(body);
     const belt = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.04, 10, 40), acc); belt.rotation.x = Math.PI / 2; belt.position.y = 0.36; belt.scale.set(1, 0.9, 1); inner.add(belt);
     const feet = [-0.14, 0.14].map((x) => { const f = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 10), acc); f.scale.set(1, 0.6, 1.35); f.position.set(x, 0.06, 0.04); inner.add(f); return f; });
     const arms = [-1, 1].map((s) => { const a = new THREE.Mesh(new THREE.SphereGeometry(0.075, 14, 10), white); a.scale.set(1, 1.5, 1); a.position.set(s * 0.32, 0.4, 0.02); inner.add(a); return a; });
     const head = new THREE.Group(); head.position.y = 1.0; inner.add(head);
     const skull = new THREE.Mesh(new THREE.SphereGeometry(0.46, 40, 28), white); skull.scale.set(1.08, 0.96, 1); head.add(skull);
-    const fy = { hare: -0.03, tort: -0.12, spx: 0.03 }[kind];
+    const fy = { hare: -0.03, fox: -0.05, spx: 0.03 }[kind];
     const face = new THREE.Mesh(new THREE.SphereGeometry(0.4, 40, 28), ink); face.scale.set(0.8, 0.48, 0.55); face.position.set(0, fy, 0.27); head.add(face);
     const eyeM = basic(eyeC), eyes = { neutral: new THREE.Group(), happy: new THREE.Group(), sad: new THREE.Group() };
     [-1, 1].forEach((s) => {
@@ -1419,14 +1420,18 @@ function race() {
       const bolt = new THREE.Shape(); [[0.03, 0.2], [-0.1, -0.02], [0.0, -0.02], [-0.06, -0.2], [0.12, 0.05], [0.02, 0.05], [0.09, 0.2]].forEach(([x, y], i) => (i ? bolt.lineTo(x, y) : bolt.moveTo(x, y)));
       const b = new THREE.Mesh(new THREE.ExtrudeGeometry(bolt, { depth: 0.03, bevelEnabled: false }), basic(C.hare)); b.scale.setScalar(0.55); b.position.set(-0.005, 0.44, 0.27); inner.add(b);
     }
-    if (kind === 'tort') {
-      const blue = std(C.tort, { flatShading: true, roughness: 0.32 });
-      const dome = new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 5, 0, Math.PI * 2, 0, Math.PI / 2), blue); dome.scale.set(1.1, 0.98, 1.06); dome.position.y = 0.02; head.add(dome);
-      const seams = new THREE.LineSegments(new THREE.EdgesGeometry(dome.geometry, 1), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55 })); seams.scale.copy(dome.scale).multiplyScalar(1.005); seams.position.copy(dome.position); head.add(seams);
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 10, 48), ink); rim.rotation.x = Math.PI / 2; rim.scale.set(1.1, 1.06, 1); rim.position.y = 0.02; head.add(rim);
-      const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.2, 8), ink); ant.position.y = 0.6; head.add(ant);
-      parts.bulb = new THREE.Mesh(new THREE.SphereGeometry(0.055, 14, 10), basic(0x5e8cff)); parts.bulb.position.y = 0.72; head.add(parts.bulb);
-      const back = new THREE.Mesh(new THREE.SphereGeometry(0.36, 9, 4, 0, Math.PI * 2, 0, Math.PI / 2), blue); back.rotation.x = -Math.PI / 2; back.scale.set(1, 1, 0.7); back.position.set(0, 0.4, -0.12); inner.add(back);
+    if (kind === 'fox') {
+      const blue = std(C.fox, { roughness: 0.32 }), pale = std(0xcfe0ff, { roughness: 0.45 });
+      [-1, 1].forEach((sd) => {
+        const ear = new THREE.Group(); ear.position.set(sd * 0.25, 0.36, -0.02); ear.rotation.z = -sd * 0.36; head.add(ear);
+        const o = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.46, 28), blue); o.scale.set(1, 1, 0.7); o.position.y = 0.2; ear.add(o);
+        const i = new THREE.Mesh(new THREE.ConeGeometry(0.085, 0.24, 24), pale); i.scale.set(1, 1, 0.3); i.position.set(0, 0.14, 0.11); ear.add(i);
+        const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.2, 16), white); tuft.rotation.z = sd * 1.9; tuft.position.set(sd * 0.47, -0.12, 0.05); head.add(tuft);
+      });
+      const nose = new THREE.Mesh(new THREE.SphereGeometry(0.045, 16, 12), blue); nose.scale.set(1.3, 0.8, 0.8); nose.position.set(0, -0.29, 0.38); head.add(nose);
+      parts.tail = new THREE.Group(); parts.tail.position.set(0.2, 0.26, -0.08); parts.tail.rotation.set(-0.5, -1.25, 0, 'YXZ'); inner.add(parts.tail);
+      const tl = new THREE.Mesh(new THREE.SphereGeometry(0.19, 24, 16), blue); tl.scale.set(0.85, 0.85, 1.9); tl.position.z = -0.3; parts.tail.add(tl);
+      const tip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 14), white); tip.scale.set(0.95, 0.95, 1.2); tip.position.z = -0.6; parts.tail.add(tip);
     }
     if (kind === 'spx') {
       const gold = std(C.spx, { roughness: 0.25, metalness: 0.2 });
@@ -1443,7 +1448,7 @@ function race() {
     scene.add(g);
     return parts;
   }
-  const bots = { hare: makeBot('hare'), tort: makeBot('tort'), spx: makeBot('spx') };
+  const bots = { hare: makeBot('hare'), fox: makeBot('fox'), spx: makeBot('spx') };
   const setMood = (b, m) => { if (b.mood === m) return; b.mood = m; Object.entries(b.eyes).forEach(([k, e]) => (e.visible = k === m)); };
   Object.values(bots).forEach((b) => setMood(b, 'neutral'));
   hop = (k) => { if (bots[k]) bots[k].hop = 1; };
@@ -1459,12 +1464,12 @@ function race() {
   new IntersectionObserver((es) => (vis = es[0].isIntersecting)).observe(cv);
   let px = 0, py = 0;
   addEventListener('pointermove', (e) => { px = (e.clientX / innerWidth) * 2 - 1; py = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
-  const tags = { hare: $('#hH'), tort: $('#hT'), spx: $('#hS') };
+  const tags = { hare: $('#hH'), fox: $('#hT'), spx: $('#hS') };
   const t0 = performance.now(), INTRO = RM ? 0 : 3000, tmp = new THREE.Vector3(), focus = new THREE.Vector3();
   let last = t0, shown = 0;
   function pose(b, p, t, moving) {
     const j = Math.sin(b.hop * Math.PI) * 0.7, k = b.kind;
-    const gait = k === 'hare' ? Math.abs(Math.sin(t * (moving ? 10 : 3.2))) * (moving ? 0.22 : 0.05) : k === 'tort' ? Math.abs(Math.sin(t * (moving ? 7 : 2))) * (moving ? 0.06 : 0.015) : Math.abs(Math.sin(t * (moving ? 8 : 2.6))) * (moving ? 0.1 : 0.02);
+    const gait = k === 'hare' ? Math.abs(Math.sin(t * (moving ? 10 : 3.2))) * (moving ? 0.22 : 0.05) : k === 'fox' ? Math.abs(Math.sin(t * (moving ? 7 : 2))) * (moving ? 0.06 : 0.015) : Math.abs(Math.sin(t * (moving ? 8 : 2.6))) * (moving ? 0.1 : 0.02);
     b.g.position.set(p.x, p.y + gait + j, p.z);
     const toCam = Math.atan2(cam.position.x - p.x, cam.position.z - p.z);
     b.g.rotation.y = toCam + (Math.PI / 2 - toCam) * (moving ? 0.55 : 0.18) + (b.hop > 0 ? (1 - b.hop) * Math.PI * 2 : 0);
@@ -1474,7 +1479,7 @@ function race() {
     b.feet.forEach((f, i) => (f.position.y = 0.06 + (moving ? Math.max(0, Math.sin(t * 12 + i * Math.PI)) * 0.08 : 0)));
     b.arms.forEach((a, i) => (a.rotation.x = moving ? Math.sin(t * 12 + i * Math.PI) * 0.8 : b.hop > 0 ? -2.4 : Math.sin(t * 2 + i) * 0.15));
     if (b.ears) b.ears.forEach(({ ear, up, s }) => { ear.rotation.z = -s * 0.2 + Math.sin(t * 3 + s) * 0.08 + (moving ? s * 0.3 : 0); up.rotation.z = (s > 0 ? -0.95 : 0) + Math.sin(t * 4 + s) * 0.12; });
-    if (b.bulb) b.bulb.scale.setScalar(1 + Math.sin(t * 4) * 0.3);
+    if (b.tail) b.tail.rotation.y = -1.25 + Math.sin(t * 3.2) * 0.3;
   }
   function frame(now) {
     requestAnimationFrame(frame);
@@ -1490,10 +1495,10 @@ function race() {
     bills.forEach((b) => { const u = b.userData; b.position.y -= u.sp * dt; b.position.x += Math.sin(t * u.sw + u.ph) * 0.006; if (b.position.y < 0.2) spawn(b, true);
       b.rotation.set(Math.sin(t * u.sw * 1.3 + u.ph) * 0.9, t * 0.4 * u.sw + u.ph, Math.sin(t * u.sw + u.ph) * 0.5);
       b.scale.setScalar(Math.max(0.001, Math.min(1, (k - 0.4) * 1.7, (b.position.y - 0.2) / 0.8))); });
-    const P = { hare: lanes.hare.at(shown), tort: lanes.tort.at(shown), spx: lanes.spx.at(shown) };
+    const P = { hare: lanes.hare.at(shown), fox: lanes.fox.at(shown), spx: lanes.spx.at(shown) };
     const di = Math.round(shown);
     setMood(bots.hare, k < 1 ? 'neutral' : 'happy');
-    setMood(bots.tort, k < 1 ? 'neutral' : 'happy');
+    setMood(bots.fox, k < 1 ? 'neutral' : 'happy');
     setMood(bots.spx, 'neutral');
     Object.values(bots).forEach((b) => {
       b.hop = Math.max(0, b.hop - 0.02);
@@ -1504,9 +1509,9 @@ function race() {
     focus.set(P.hare.x - (narrow ? 2.4 : 2.6), narrow ? 2.8 : 2.6, 0);
     cam.position.set(focus.x + Math.sin(yaw) * dd * Math.cos(pitch), focus.y + Math.sin(pitch) * dd, focus.z + Math.cos(yaw) * dd * Math.cos(pitch));
     cam.lookAt(focus); cam.updateMatrixWorld();
-    ['hare', 'tort', 'spx'].forEach((kk) => pose(bots[kk], P[kk], t, moving));
-    const txt = { hare: `Hare ${sgn(HARE_CUM[di] || 0)}`, tort: `Tortoise ${pc(TORT[di] || 0)}`, spx: `Mr. Market ${pc(SPX[di] || 0)}` };
-    ['hare', 'tort', 'spx'].forEach((kk) => {
+    ['hare', 'fox', 'spx'].forEach((kk) => pose(bots[kk], P[kk], t, moving));
+    const txt = { hare: `Hare ${pc(HARE[di] || 0)}`, fox: `Fox ${pc(FOX[di] || 0)}`, spx: `Mr. Market ${pc(SPX[di] || 0)}` };
+    ['hare', 'fox', 'spx'].forEach((kk) => {
       const b = bots[kk], el = tags[kk];
       tmp.set(b.g.position.x, b.g.position.y + (kk === 'hare' ? 2.0 : kk === 'spx' ? -0.08 : 1.72) * BOT, b.g.position.z).project(cam);
       if (el.textContent !== txt[kk]) el.textContent = txt[kk];
