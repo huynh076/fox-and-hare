@@ -350,6 +350,11 @@ button.tile:hover{translate:0 -2px}
 .pips i.w{background:var(--up)}.pips i.l{background:var(--down)}
 @keyframes pop{from{scale:0}}
 .idea small{font-size:13px;color:var(--ink3)}
+.gp{padding:16px 18px;border-radius:16px;background:color-mix(in srgb,var(--c) 9%,var(--soft));display:grid;gap:10px;animation:in .5s var(--ease) both}
+.gp header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.gp h3{font-size:17px;color:var(--c)}.gp header small{font-size:13px;color:var(--ink3)}
+.gp p{font-size:15px;color:var(--ink2)}.gp h4{font-size:14px;margin-bottom:2px}
+.gp ul{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0}.gp li{font-size:13px;padding:4px 9px;border-radius:999px;background:var(--soft2);color:var(--ink2)}
 
 .loop{width:100%;height:auto;display:block}
 .how{display:grid;gap:14px}
@@ -761,6 +766,7 @@ let RETROS = {
   ],
 };
 
+let GAME = { hare: null, fox: null };
 let IDEAS = {
   hare: [
     ['testing', 'Buy the first dip after big good news', 'When a stock jumps on real news, its first pullback usually bounces.', 'wwlwwwlwww', 'Decide after 12 tries'],
@@ -1149,9 +1155,17 @@ function viewRetro() {
     <div class="filt">${R.map((x, i) => `<button class="chip" data-wk="${i}" aria-pressed="${i === wi}">${esc(x.w)}</button>`).join('')}</div>${body}</div>`;
 }
 
+function gamePlan(g) {
+  if (!g) return '';
+  const when = g.updated ? new Date(g.updated + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '';
+  const after = { setup: 'its first planning session', review: 'the evening review', retro: 'the weekly retro' }[g.after] || '';
+  return `<section class="gp"><header><h3>Game plan</h3><small>${esc([when && 'Updated ' + when, after && 'after ' + after].filter(Boolean).join(', '))}</small></header>
+    <p>${esc(g.strategy)}</p>${g.tomorrow ? `<div><h4>Next trading day</h4><p>${esc(g.tomorrow)}</p></div>` : ''}${g.changed ? `<div><h4>What changed</h4><p>${esc(g.changed)}</p></div>` : ''}${g.watch && g.watch.length ? `<div><h4>Watching</h4><ul>${g.watch.map((w) => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}</section>`;
+}
+
 function viewIdeas() {
   const ST = { testing: 'Testing', works: 'Works: kept', dropped: 'Being dropped', idea: 'Just an idea' };
-  return `<div class="${bot}" style="display:grid;gap:12px"><p class="mut" style="font-size:15px">Each trade counts as evidence for an idea. Green dots made money, red lost. An idea is kept or dropped only after enough tries.</p>
+  return `<div class="${bot}" style="display:grid;gap:12px">${gamePlan(GAME[bot])}<p class="mut" style="font-size:15px">Each trade counts as evidence for an idea. Green dots made money, red lost. An idea is kept or dropped only after enough tries.</p>
     <div class="ideas">${IDEAS[bot].map(([s, n, d, ev, j]) => `<article class="idea"><span class="st ${s}">${ST[s]}</span><h4>${esc(n)}</h4><p>${esc(d)}</p><div class="pips" aria-label="${[...ev].filter((x) => x === 'w').length} wins, ${[...ev].filter((x) => x === 'l').length} losses">${[...ev].map((x, i) => `<i class="${x}" style="animation-delay:${200 + i * 50}ms"></i>`).join('') || '<small>No tries yet</small>'}</div><small>${esc(j)}</small></article>`).join('')}</div></div>`;
 }
 
@@ -1270,7 +1284,7 @@ function applyData(R) {
   WEEKS = [];
   META.dates.forEach((s, i) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.toDateString(); if (!WEEKS.length || WEEKS.at(-1).k !== k) WEEKS.push(Object.assign([i, i], { k })); else WEEKS.at(-1)[1] = i; });
   const ix = Object.fromEntries(META.dates.map((s, i) => [s, i])), short = (s) => new Date(s + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-  DAY = { hare: {}, fox: {} }; TRADES = { hare: [], fox: [] }; RETROS = { hare: [], fox: [] }; IDEAS = { hare: [], fox: [] };
+  DAY = { hare: {}, fox: {} }; TRADES = { hare: [], fox: [] }; RETROS = { hare: [], fox: [] }; IDEAS = { hare: [], fox: [] }; GAME = { hare: null, fox: null };
   ['hare', 'fox'].forEach((k) => {
     Object.entries((R.notes || {})[k] || {}).forEach(([s, n]) => {
       if (!(s in ix)) return;
@@ -1280,6 +1294,7 @@ function applyData(R) {
     TRADES[k] = ((R.trades || {})[k] || []).map((t) => [short(t.date), t.symbol, t.name, t.side === 'short' ? 'Bet it falls' : 'Bought', t.pl, t.pct, t.why_in, t.why_out, t.held, t.spark || null, t.open]);
     RETROS[k] = (R.retros || {})[k] || [];
     IDEAS[k] = ((R.ideas || {})[k] || []).map((i) => [i.status, i.name, i.plain, i.record || '', i.judge || '']);
+    GAME[k] = (R.gameplan || {})[k] || null;
   });
 }
 const loadData = async () => {
