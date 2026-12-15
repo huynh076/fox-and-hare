@@ -811,7 +811,7 @@ function headline() {
   const t0 = m0 ? ACCT.fox[m0 - 1] : BASE.fox, s0 = m0 ? 1 + SPX[m0 - 1] / 100 : 1;
   const ahead = ((ACCT.fox[last] / t0 - 1) - ((1 + SPX[last] / 100) / s0 - 1)) * 100, h = HARE_CUM[last];
   const pts = Math.abs(ahead).toFixed(1);
-  const w = [['The', 'wt'], ['Fox', 'wt'], ['is'], [pts], [pts === '1.0' ? 'point' : 'points'], [ahead >= 0 ? 'ahead' : 'behind'], ['of'], ['the'], ['market'], ['in'], [month + '.']];
+  const w = [['The', 'wt'], ['Fox', 'wt'], ['is'], [pts], [pts === '1.0' ? 'point' : 'points'], ...(ahead >= 0 ? [['ahead'], ['of']] : [['behind']]), ['the'], ['market'], ['in'], [month + '.']];
   const hp = HARE[last];
   return w.concat([['The', 'wh'], ['Hare', 'wh'], ['is'], ...(Math.abs(hp) < 0.05 ? [['even.']] : [[hp > 0 ? 'up' : 'down'], [Math.abs(hp).toFixed(1) + '%.']])]);
 }
@@ -977,7 +977,8 @@ function chart(force) {
   const R = Math.max(50, Math.ceil(Math.max(7, ...pre.map((t) => t.length)) * 7.1) + 18);
   $('#lgd').style.right = R + 'px';
   legend(day, false); const L = 6, T = Math.max(34, $('#lgd').offsetHeight + 12), B = 24, volH = line ? 0 : Math.max(44, (H - T - B) * 0.2), gv = line ? 0 : 14;
-  const iw = W - L - R, ih = H - T - B - volH - gv, step = iw / n, X = (i) => L + step * (i - i0 + 0.5), y0 = T + ih, vb = T + ih + gv + volH;
+  const s0 = line && i0 === 0 ? 1 : 0; // the start: everyone level at 0% the close before day one
+  const iw = W - L - R, ih = H - T - B - volH - gv, step = iw / (n + s0), X = (i) => L + step * (i - i0 + 0.5 + s0), y0 = T + ih, vb = T + ih + gv + volH;
   const base = line ? 0 : BASE[bot];
   const vals = line ? ids.flatMap((i) => [HARE[i], FOX[i], SPX[i]]) : ids.flatMap((i) => [OHLC[bot][i].h, OHLC[bot][i].l, ACCT.spx[i]]);
   if (i0 === 0) vals.push(base);
@@ -991,14 +992,15 @@ function chart(force) {
   ticks.forEach((v) => { s += `<line x1="${L}" x2="${L + iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e9e6f2" stroke-dasharray="3 4"/>`; });
   s += `<line x1="${L + iw}" x2="${L + iw}" y1="${T}" y2="${vb}" stroke="#e3dff0"/>`;
   WEEKS.slice(1).map((w) => w[0]).forEach((b) => { if (b > i0) { const x = L + step * (b - i0); s += `<line x1="${x}" x2="${x}" y1="${T}" y2="${vb}" stroke="#ece9f5"/>`; } });
-  if (base >= lo && base <= hi) s += `<line x1="${L}" x2="${L + iw}" y1="${Y(base)}" y2="${Y(base)}" stroke="#9c96b8" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="1.8"/><text class="ax" x="${L + iw - 6}" y="${Y(base) - 7}" text-anchor="end">${line ? 'start, ' + DL[0].slice(4) : 'start: ' + usd(BASE[bot])}</text>`;
+  if (base >= lo && base <= hi) s += `<line x1="${L}" x2="${L + iw}" y1="${Y(base)}" y2="${Y(base)}" stroke="#9c96b8" stroke-dasharray="1 5" stroke-linecap="round" stroke-width="1.8"/><text class="ax" x="${L + iw - 6}" y="${Y(base) - 7}" text-anchor="end">${line ? (s0 ? 'all even at the start' : 'start, ' + DL[0].slice(4)) : 'start: ' + usd(BASE[bot])}</text>`;
+  if (s0) s += `<text class="ax" x="${X(i0 - 1)}" y="${H - 6}" text-anchor="middle">Start</text>`;
   ids.forEach((i, j) => { if (step < 30 && (i - i0) % 2 && i !== day) return; const big = step >= 46 && (j === 0 || WEEKS.some((w) => w[0] === i)); s += `<text class="${i === day ? 'axb' : 'ax'}" x="${X(i)}" y="${H - 6}" text-anchor="middle">${big ? DL[i].slice(4) : DL[i].slice(-2)}</text>`; });
   const ends = [];
   let heads;
   if (line) {
     const order = ['spx', 'fox', 'hare'].filter((k) => k !== bot).concat(bot);
-    const path = (k) => ids.map((i, j) => (j ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(CUM[k][i]).toFixed(1)).join('');
-    s += `<path d="${path(bot)}L${X(last).toFixed(1)} ${y0}L${X(i0).toFixed(1)} ${y0}Z" fill="url(#ga)" class="${anim ? 'fade' : ''}"/>`;
+    const path = (k) => (s0 ? `M${X(i0 - 1).toFixed(1)} ${Y(0).toFixed(1)}` : '') + ids.map((i, j) => (j || s0 ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(CUM[k][i]).toFixed(1)).join('');
+    s += `<path d="${path(bot)}L${X(last).toFixed(1)} ${y0}L${X(s0 ? i0 - 1 : i0).toFixed(1)} ${y0}Z" fill="url(#ga)" class="${anim ? 'fade' : ''}"/>`;
     order.forEach((k) => { const sel = k === bot; s += `<path d="${path(k)}" pathLength="1" class="ln ${anim ? 'draw' : ''}" stroke="${COL[k]}" stroke-width="${sel ? 2.8 : 1.8}" stroke-opacity="${sel ? 1 : 0.8}"/>`; });
     if (day !== last) order.forEach((k) => { s += `<circle cx="${X(day)}" cy="${Y(CUM[k][day])}" r="${k === bot ? 5 : 3.5}" fill="${COL[k]}" stroke="#fff" stroke-width="2"/>`; });
     order.forEach((k) => ends.push({ k, y: Y(CUM[k][last]), txt: pc(CUM[k][last]) }));
@@ -1042,7 +1044,7 @@ function chart(force) {
   quote(day); legend(day, false);
   const xh = $('#xh', svg), xv = $('#xv', svg), xhl = $('#xhl', svg), xyp = $('#xyp', svg), xxp = $('#xxp', svg), hit = $('#hit', svg);
   const move = (e) => {
-    const b = svg.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top, i = ids[Math.max(0, Math.min(n - 1, Math.floor((mx - L) / step)))];
+    const b = svg.getBoundingClientRect(), mx = e.clientX - b.left, my = e.clientY - b.top, i = ids[Math.max(0, Math.min(n - 1, Math.floor((mx - L) / step) - s0))];
     xh.setAttribute('opacity', 1); xv.setAttribute('x1', X(i)); xv.setAttribute('x2', X(i));
     const inMain = my <= y0; xhl.style.display = xyp.style.display = inMain ? '' : 'none';
     if (inMain) { xhl.setAttribute('y1', my); xhl.setAttribute('y2', my); xyp.setAttribute('transform', `translate(0 ${my.toFixed(1)})`); $('text', xyp).textContent = line ? pc(inv(my), 2) : usd(inv(my)); }
@@ -1357,9 +1359,12 @@ function race() {
     scene.add(g); return g;
   });
 
-  const HN = Math.max(1, N), lanes = { fox: { z: -2, d: N ? FOX : [0] }, spx: { z: 0, d: N ? SPX : [0] }, hare: { z: 2, d: N ? HARE : [0] } };
+  // every lane starts level at 0% (a flat stretch before day one), then one point per day; heights are relative to the lowest value,
+  // so a racer that is down sits lower instead of being clamped to the ground with the others
+  const HN = N + 2, lanes = { fox: { z: -2, d: [0, 0, ...FOX] }, spx: { z: 0, d: [0, 0, ...SPX] }, hare: { z: 2, d: [0, 0, ...HARE] } };
+  const allV = Object.values(lanes).flatMap((l) => l.d), vLo = Math.min(0, ...allV), vRg = Math.max(...allV) - vLo, SCv = vRg ? Math.max(SC, Math.min(6, 3 / vRg)) : SC;
   Object.entries(lanes).forEach(([k, ln]) => {
-    ln.pts = [new THREE.Vector3(-L / 2 - 1.4, 0.05, ln.z), ...ln.d.map((v, i) => new THREE.Vector3(-L / 2 + (i / Math.max(1, HN - 1)) * L, 0.05 + Math.max(0, v) * SC, ln.z))];
+    ln.pts = [new THREE.Vector3(-L / 2 - 1.4, 0.05 - vLo * SCv, ln.z), ...ln.d.map((v, i) => new THREE.Vector3(-L / 2 + (i / Math.max(1, HN - 1)) * L, 0.05 + (v - vLo) * SCv, ln.z))];
     ln.curve = new THREE.CatmullRomCurve3(ln.pts, false, 'catmullrom', 0.3);
     ln.tube = new THREE.Mesh(new THREE.TubeGeometry(ln.curve, 260, 0.09, 10, false), basic(C[k]));
     ln.tube.geometry.setDrawRange(0, 0); scene.add(ln.tube);
@@ -1525,7 +1530,7 @@ function race() {
     cam.position.set(focus.x + Math.sin(yaw) * dd * Math.cos(pitch), focus.y + Math.sin(pitch) * dd, focus.z + Math.cos(yaw) * dd * Math.cos(pitch));
     cam.lookAt(focus); cam.updateMatrixWorld();
     ['hare', 'fox', 'spx'].forEach((kk) => pose(bots[kk], P[kk], t, moving));
-    const txt = { hare: `Hare ${pc(HARE[di] || 0)}`, fox: `Fox ${pc(FOX[di] || 0)}`, spx: `Mr. Market ${pc(SPX[di] || 0)}` };
+    const txt = { hare: `Hare ${pc(HARE[di - 2] || 0)}`, fox: `Fox ${pc(FOX[di - 2] || 0)}`, spx: `Mr. Market ${pc(SPX[di - 2] || 0)}` };
     ['hare', 'fox', 'spx'].forEach((kk) => {
       const b = bots[kk], el = tags[kk];
       tmp.set(b.g.position.x, b.g.position.y + (kk === 'hare' ? 2.0 : kk === 'spx' ? -0.08 : 1.72) * BOT, b.g.position.z).project(cam);
