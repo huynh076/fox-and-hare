@@ -1362,7 +1362,7 @@ function race() {
   // every lane starts level at 0% (a flat stretch before day one), then one point per day; heights are relative to the lowest value,
   // so a racer that is down sits lower instead of being clamped to the ground with the others
   const HN = N + 2, lanes = { fox: { z: -2, d: [0, 0, ...FOX] }, spx: { z: 0, d: [0, 0, ...SPX] }, hare: { z: 2, d: [0, 0, ...HARE] } };
-  const allV = Object.values(lanes).flatMap((l) => l.d), vLo = Math.min(0, ...allV), vRg = Math.max(...allV) - vLo, SCv = vRg ? Math.max(SC, Math.min(6, 3 / vRg)) : SC;
+  const allV = Object.values(lanes).flatMap((l) => l.d), vLo = Math.min(0, ...allV), vRg = Math.max(...allV) - vLo, SCv = vRg ? Math.min(6, 4.2 / vRg) : SC;   // the whole race fits a fixed height, so the camera can frame all three
   Object.entries(lanes).forEach(([k, ln]) => {
     ln.pts = [new THREE.Vector3(-L / 2 - 1.4, 0.05 - vLo * SCv, ln.z), ...ln.d.map((v, i) => new THREE.Vector3(-L / 2 + (i / Math.max(1, HN - 1)) * L, 0.05 + (v - vLo) * SCv, ln.z))];
     ln.curve = new THREE.CatmullRomCurve3(ln.pts, false, 'catmullrom', 0.3);
@@ -1485,7 +1485,8 @@ function race() {
   let px = 0, py = 0;
   addEventListener('pointermove', (e) => { px = (e.clientX / innerWidth) * 2 - 1; py = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
   const tags = { hare: $('#hH'), fox: $('#hT'), spx: $('#hS') };
-  const t0 = performance.now(), INTRO = RM ? 0 : 3000, tmp = new THREE.Vector3(), focus = new THREE.Vector3();
+  const t0 = performance.now(), INTRO = RM ? 0 : 3000, tmp = new THREE.Vector3(), focus = new THREE.Vector3(), fGoal = new THREE.Vector3();
+  let fitD = 0;
   let last = t0, shown = 0;
   function pose(b, p, t, moving) {
     const j = Math.sin(b.hop * Math.PI) * 0.7, k = b.kind;
@@ -1526,14 +1527,25 @@ function race() {
     });
     const sy = Math.min(1, scrollY / innerHeight), narrow = W < 820;
     const yaw = 0.5 + px * 0.1 + Math.sin(t * 0.1) * 0.06, pitch = 0.2 + py * 0.04 + sy * 0.2, dd = (narrow ? 20 : 19) - sy * 3;
-    focus.set(P.hare.x - (narrow ? 2.4 : 2.6), narrow ? 2.8 : 2.6, 0);
-    cam.position.set(focus.x + Math.sin(yaw) * dd * Math.cos(pitch), focus.y + Math.sin(pitch) * dd, focus.z + Math.cos(yaw) * dd * Math.cos(pitch));
-    cam.lookAt(focus); cam.updateMatrixWorld();
+    // frame all three racers (feet to name tag): aim at their middle, then back off until each fits the clear part of the view
+    const ys = Object.values(P).map((p) => p.y);
+    fGoal.set(P.hare.x - (narrow ? 0.4 : 0.8), (Math.min(...ys) + Math.max(...ys)) / 2 + 1.1, 0);
+    const place = (d) => { cam.position.set(focus.x + Math.sin(yaw) * d * Math.cos(pitch), focus.y + Math.sin(pitch) * d, focus.z + Math.cos(yaw) * d * Math.cos(pitch)); cam.lookAt(focus); cam.updateMatrixWorld(); };
+    focus.lerp(fGoal, fitD ? Math.min(1, dt * 3) : 1); place(dd);
+    const tv = Math.tan(THREE.MathUtils.degToRad(cam.fov / 2)), th = tv * cam.aspect * (narrow ? 0.8 : 0.33), tvv = tv * (narrow ? 0.62 : 0.78);
+    let need = 0;
+    Object.values(P).forEach((p) => [-0.1, 2.5].forEach((dy) => [-0.6, 0.6].forEach((dx) => {
+      tmp.set(p.x + dx, p.y + dy, p.z).applyMatrix4(cam.matrixWorldInverse);
+      need = Math.max(need, Math.abs(tmp.x) / th + tmp.z, Math.abs(tmp.y) / tvv + tmp.z);
+    })));
+    const goal = Math.max(dd, dd + need);
+    fitD = fitD ? fitD + (goal - fitD) * Math.min(1, dt * 3) : goal; place(fitD);
     ['hare', 'fox', 'spx'].forEach((kk) => pose(bots[kk], P[kk], t, moving));
     const txt = { hare: `Hare ${pc(HARE[di - 2] || 0)}`, fox: `Fox ${pc(FOX[di - 2] || 0)}`, spx: `Mr. Market ${pc(SPX[di - 2] || 0)}` };
+    const low = ['hare', 'fox', 'spx'].reduce((m, kk) => (P[kk].y < P[m].y ? kk : m), 'spx');
     ['hare', 'fox', 'spx'].forEach((kk) => {
       const b = bots[kk], el = tags[kk];
-      tmp.set(b.g.position.x, b.g.position.y + (kk === 'hare' ? 2.0 : kk === 'spx' ? -0.08 : 1.72) * BOT, b.g.position.z).project(cam);
+      tmp.set(b.g.position.x, b.g.position.y + (kk === low ? -0.08 : kk === 'hare' ? 2.0 : 1.72) * BOT, b.g.position.z).project(cam);   // the lowest racer's tag sits under its feet, out of the others' way
       if (el.textContent !== txt[kk]) el.textContent = txt[kk];
       el.style.transform = `translate(${cv.offsetLeft + (tmp.x * 0.5 + 0.5) * W}px,${cv.offsetTop + (-tmp.y * 0.5 + 0.5) * H}px)`;
       el.style.opacity = tmp.z < 1 && k > 0.6 ? 1 : 0;
